@@ -1,32 +1,124 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.2cm,top=2.5cm,bottom=2.3cm,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{mathpazo}
+\usepackage[scaled=0.90]{helvet}
 \usepackage{graphicx}
 \usepackage{amsmath}
-\newcommand{\url}[1]{\texttt{\small #1}}
 \usepackage{array}
-\graphicspath{{figures/}{docs/diagrams/}}
-\newcommand{\code}[1]{\texttt{\small #1}}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{color}
+\usepackage{fancyhdr}
 
-\title{\vspace{-1.2cm}\textbf{An Intelligent Game of the Amazons Player\\ using Minimax, Alpha-Beta Pruning and Heuristic Functions}\\[6pt]
-\large Project 7 --- AI310 \& CS361 Artificial Intelligence, Fall Semester 1 2026--2027}
-\author{Capital University (formerly Helwan University)\\
-Faculty of Computing and Artificial Intelligence\\
-Mainstream Program --- Computer Science / Artificial Intelligence Departments}
-\date{}
+% ---------------------------------------------------------------- palette
+\definecolor{ink}{RGB}{27,42,65}
+\definecolor{accent}{RGB}{166,98,42}
+\definecolor{sand}{RGB}{244,236,222}
+\definecolor{sandline}{RGB}{214,197,168}
+\definecolor{muted}{RGB}{96,96,96}
+\definecolor{rulegrey}{RGB}{203,196,184}
+
+\graphicspath{{figures/}{docs/diagrams/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.12em minus 0.08em}
+\renewcommand{\arraystretch}{1.18}
+
+% ---------------------------------------------------------------- headings
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{1.5ex plus .6ex minus .2ex}{1.1ex plus .2ex}{\color{ink}\sffamily\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{1.2ex plus .5ex minus .2ex}{0.55ex plus .2ex}{\color{accent}\sffamily\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{1.0ex plus .4ex minus .2ex}{0.45ex plus .2ex}{\color{ink}\sffamily\normalsize\bfseries}}
+\renewcommand{\@seccntformat}[1]{{\color{accent}\sffamily\bfseries\csname the#1\endcsname}\hspace{0.55em}}
+\let\amz@section\section
+\newcommand{\amz@rule}{\par\vspace{0.7em}{\color{sandline}\hrule height 0.8pt}\vspace{0.15em}}
+\renewcommand{\section}{\@ifstar{\amz@secstar}{\amz@secplain}}
+\newcommand{\amz@secstar}[1]{\amz@rule\amz@section*{#1}}
+\newcommand{\amz@secplain}{\@ifnextchar[{\amz@secopt}{\amz@secnon}}
+\newcommand{\amz@secopt}[2][]{\amz@rule\amz@section[#1]{#2}}
+\newcommand{\amz@secnon}[1]{\amz@rule\amz@section{#1}}
+\makeatother
+
+% ---------------------------------------------------------------- captions
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \sbox\@tempboxa{{\sffamily\footnotesize\bfseries\color{accent}#1}\hspace{0.7em}{\footnotesize\color{muted}#2}}%
+  \ifdim \wd\@tempboxa >\hsize
+    {\sffamily\footnotesize\bfseries\color{accent}#1}\hspace{0.7em}{\footnotesize\color{muted}#2\par}
+  \else
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip\belowcaptionskip}
+\makeatother
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+
+% ---------------------------------------------------------------- page style
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}Game of the Amazons}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}AI310 \& CS361 \;·\; Fall 2026--2027}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+
+% ---------------------------------------------------------------- helpers
+\newcommand{\code}[1]{\texttt{\small #1}}
+\usepackage{url}
+\Urlmuskip=0mu plus 1mu
+\def\UrlBreaks{\do\/\do\-\do\.\do\_\do\=\do\?\do\&\do\%}
+\newcommand{\keybox}[1]{%
+  \begin{center}\setlength{\fboxsep}{10pt}%
+  \noindent\colorbox{sand}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep\relax}%
+  {\sffamily\footnotesize\bfseries\color{accent}KEY RESULT}\\[3pt]{\color{ink}#1}\end{minipage}}%
+  \end{center}}
 
 \begin{document}
-\maketitle
 
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\colorbox{ink}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{8pt}
+    {\color{sand}\sffamily\footnotesize\bfseries AI310 \& CS361 ARTIFICIAL INTELLIGENCE \;\textbar\; FALL SEMESTER 1, 2026--2027 \;\textbar\; PROJECT 7}\\[14pt]
+    {\color{white}\sffamily\bfseries\LARGE An Intelligent Game of the Amazons Player}\\[8pt]
+    {\color{sand}\sffamily\large using Minimax, Alpha-Beta Pruning and Heuristic Functions}\\[14pt]
+  }}
+\vfill
 \begin{center}
-\fbox{\parbox{0.93\textwidth}{\small
-\textbf{Team information (to be completed before printing).} Team members, in
-student-ID order, with the Arabic full name and the handwritten attendance
-signature, are listed on the official cover sheet that accompanies this report
-(\code{cover\_sheet.docx}). Level and section: \underline{\hspace{3cm}}.
-Discussion date: \underline{\hspace{3cm}}.}}
+\includegraphics[width=7.4cm]{board_title.png}
 \end{center}
+\vspace{10pt}
+\begin{center}
+{\color{ink}\sffamily\large\bfseries Capital University}\\[2pt]
+{\color{muted}\small formerly Helwan University \;·\; Faculty of Computing and Artificial Intelligence}\\[1pt]
+{\color{muted}\small Mainstream Program \;·\; Computer Science / Artificial Intelligence Departments}
+\end{center}
+\vfill
+\noindent\colorbox{sand}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{6pt}
+    {\sffamily\footnotesize\bfseries\color{accent}TEAM INFORMATION (TO BE COMPLETED BEFORE PRINTING)}\\[4pt]
+    {\small\color{ink}Team members, in student-ID order, with the Arabic full name and the handwritten
+    attendance signature, are listed on the official cover sheet that accompanies this report
+    (\texttt{cover\_sheet.docx}).}\\[4pt]
+    {\small\color{ink}Level and section: \underline{\hspace{3.6cm}} \hfill Discussion date: \underline{\hspace{3.6cm}}}
+    \vspace{6pt}
+  }}
+\end{titlepage}
 
-\begin{abstract}
+% ---------------------------------------------------------------- abstract
+\thispagestyle{fancy}
+\begin{center}
+{\sffamily\footnotesize\bfseries\color{accent}ABSTRACT}
+\end{center}
+\begingroup
+\setlength{\fboxsep}{11pt}
+\noindent\colorbox{sand}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\small\color{ink}\raggedright
 This report describes a complete player for the Game of the Amazons, a
 two-player board game played on a 10$\times$10 board with four amazons per
 side. The program is a single intelligent player: a human plays the other side
@@ -43,11 +135,22 @@ reaches the same decision as plain minimax with a small fraction of the nodes,
 and the two heuristics choose visibly different moves. The report documents the
 state and action representation, the design of both heuristics, the search
 algorithms with their flowcharts, the experiments with measured node counts
-and times, and the analysis of why the algorithms behave as they do.
-\end{abstract}
+and times, and the analysis of why the algorithms behave as they do.}}
+\endgroup
 
-\tableofcontents
+\vspace{1.2em}
+{\sffamily\Large\bfseries\color{ink}Contents}
+\vspace{0.4em}
+{\color{sandline}\hrule height 0.8pt}
+\vspace{0.4em}
+\makeatletter
+\renewcommand{\l@section}[2]{\vspace{0.25em}\@dottedtocline{1}{0em}{2.1em}{\sffamily\bfseries\color{ink}#1}{\sffamily\color{muted}#2}}
+\renewcommand{\l@subsection}[2]{\@dottedtocline{2}{2.1em}{2.6em}{\sffamily\color{ink}#1}{\sffamily\footnotesize\color{muted}#2}}
+\@starttoc{toc}
+\makeatother
 \newpage
+
+
 
 % ---------------------------------------------------------------- 1
 \section{Introduction and Overview}
@@ -597,6 +700,9 @@ Future work, in order of expected value:
 
 % ---------------------------------------------------------------- refs
 \begin{thebibliography}{9}
+\sloppy
+\addcontentsline{toc}{section}{References}
+\setlength{\emergencystretch}{2em}
 \bibitem{snatzke} R.~Snatzke, ``New results of exhaustive search in the game
 Amazons,'' \emph{Theoretical Computer Science}, 2004.
 doi:10.1016/j.tcs.2002.10.005.
