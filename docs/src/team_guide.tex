@@ -1,0 +1,1160 @@
+% ===========================================================================
+%  Game of the Amazons - seven-way build guide
+%  AI310 & CS361, Project 7.  Every signature here is copied from the code.
+% ===========================================================================
+\input{docs/report_style.tex}
+
+\renewcommand{\amzrunhead}{Seven-way build guide}
+\newcommand{\cn}[1]{\texttt{\small\detokenize{#1}}}
+% ---- this document runs denser than the report: eight subsections per chapter
+\geometry{margin=2.0cm,top=1.9cm,bottom=1.7cm,headsep=11pt,footskip=20pt}
+\renewcommand{\amzsub}[1]{%
+  \par\vspace{4pt}%
+  \noindent{\color{sandline}\hrule height 0.7pt}\vspace{1.5pt}\par\nobreak
+  \noindent{\sffamily\bfseries\small\color{ink}#1}\par\nobreak\kern1pt}
+\renewenvironment{amzlist}{\par\nobreak\kern3pt\topsep=0pt\begin{itemize}\setlength{\itemsep}{0.5pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.1em}}{\end{itemize}}
+\renewcommand{\amzstat}[2]{%
+  \colorbox{sand}{\parbox[t][1.45cm][c]{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \centering{\sffamily\bfseries\LARGE\color{ink}#1}\par\vspace{1pt}%
+    {\sffamily\footnotesize\color{muted}#2}\par}}}
+
+% ---- a tick box and its sentence, one line, hanging indent ----------------
+\newcommand{\amztick}{\textcolor{accent}{\setlength{\fboxsep}{0pt}\framebox[7.5pt]{\rule{0pt}{7pt}}}}
+\newcommand{\amzcheck}[1]{\par\nobreak\noindent\hangindent=14pt\hangafter=1\hbox to 14pt{\amztick\hss}#1\par\vspace{1pt}}
+
+% ---- card rows: the sand is the table cell, so a row shares one height ----
+\newcolumntype{Y}{>{\columncolor{sand}\leftskip=6pt\rightskip=6pt plus 1fil\relax}X}
+\newcommand{\ac}[3]{{\sffamily\footnotesize\bfseries\color{accent}#1}\par\vspace{2pt}%
+  {\sffamily\bfseries\small\color{ink}#2}\par\vspace{2pt}%
+  {\footnotesize\color{ink}#3}\par}
+\renewcommand{\amzcard}[4]{\ac{#1}{#2}{#3}}
+\newcommand{\amzrow}[1]{\par\nobreak\noindent\begingroup\renewcommand{\arraystretch}{1.27}%
+  \begin{tabularx}{\textwidth}{@{}Y@{\hspace{7pt}}Y@{}}#1\end{tabularx}\endgroup\par}
+\newcommand{\amzrowone}[1]{\par\nobreak\noindent\begingroup\renewcommand{\arraystretch}{1.27}%
+  \begin{tabularx}{\textwidth}{@{}Y@{}}#1\end{tabularx}\endgroup\par}
+\newcommand{\amzrowiii}[1]{\par\nobreak\noindent\begingroup\renewcommand{\arraystretch}{1.27}%
+  \begin{tabularx}{\textwidth}{@{}Y@{\hspace{7pt}}Y@{\hspace{7pt}}Y@{}}#1\end{tabularx}\endgroup\par}
+
+\newcommand{\amzrole}[3]{\amzbandx{ROLE}{#1}{#2}{#3}}
+
+% ---- the one-page handover that opens every chapter -----------------------
+\newcommand{\amzsummarypage}[8]{%
+  \noindent\colorbox{sand}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\raggedright
+    \vspace{2pt}{\sffamily\footnotesize\bfseries\color{accent}THE ROLE IN ONE SENTENCE}\par\vspace{5pt}%
+    {\sffamily\bfseries\large\color{ink}#1}\par\vspace{4pt}}}%
+  \par\vspace{10pt}%
+  \amzrow{\amzcard{WHAT YOU OWN}{Your files, and nothing else}{#2}{} &%
+          \amzcard{WHAT YOU NEED FIRST}{Finished by somebody else}{#3}{}}%
+  \vspace{7pt}%
+  \amzrow{\amzcard{WHAT YOU HAND ON}{And to whom}{#4}{} &%
+          \amzcard{WHAT YOU DO NOT TOUCH}{Not yours, not your edit}{#5}{}}%
+  \vspace{7pt}%
+  \amzrowone{\amzcard{YOU ARE DONE WHEN}{One line here, the full checklist in section 5}{#6}{}}%
+  \par\vspace{9pt}%
+  \noindent\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}%
+  \amzstat{#7}{hours, roughly} & \amzstat{#8}{you start} \\%
+  \end{tabularx}%
+  \par\vspace{9pt}%
+  {\footnotesize\color{muted}This page is the hand-over: it is meant to be read on its own, and printed on its own.
+  Sections 1 to 8 that follow are the detail behind it, in the order you need them.}}
+
+% code blocks in this document carry long signatures: full width, one size down
+\renewenvironment{amzcode}{%
+  \par\nobreak\setlength{\fboxsep}{7pt}\begin{lrbox}{\amzcodebox}\begin{minipage}{0.97\linewidth}\vspace{1pt}\footnotesize\ttfamily
+  }{\vspace{1pt}\end{minipage}\end{lrbox}%
+  \centerline{\colorbox{sand}{\usebox{\amzcodebox}}}\par\setlength{\fboxsep}{9pt}}
+
+\begin{document}
+
+% =========================================================== cover
+\amzdoctitle{AI310 \& CS361 \;·\; PROJECT 7 \;·\; TEAM BUILD GUIDE}{Seven people, one player}{a build guide for each member}
+
+\vspace{-8pt}
+\amzfig{0.84\textwidth}{fig_team_split.png}{The seven roles in the order they can work. Each card names what that person owns, what has to be finished before they start, and what they hand on.}
+
+\clearpage
+
+% =========================================================== contents + overview
+\amzbox{\textbf{One document, seven chapters.} Read your own chapter and start: it names the files you write, the exact
+functions you receive, the order to build in, how to test your part alone, what done looks like, and what you hand on. The
+other six chapters are there so you know what arrives and when.}
+
+\vspace{12pt}
+\amzcontents
+\vspace{-6pt}
+{\small\tableofcontents}
+
+\vspace{16pt}
+\amzbandplain{How the seven fit together}{One dependency order, and two pairs that can work at the same time.}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{4.3cm}p{4.2cm}p{2.9cm}X@{}}
+\arrayrulecolor{rulegrey}\hline
+\rowcolor{ink}{\color{white}\sffamily\bfseries Role} & {\color{white}\sffamily\bfseries Owns} & {\color{white}\sffamily\bfseries Needs first} & {\color{white}\sffamily\bfseries Hands on} \\
+\hline
+1 Rules and board & \cn{amazons/board.py} & nothing & engine $\rightarrow$ 2, 3 \\
+\rowcolor{sand}2 Search & \cn{amazons/search.py} & Role 1 & search $\rightarrow$ 4, 5 \\
+3 Heuristics & \cn{heuristics.py}, memo & Role 1 & scoring $\rightarrow$ 4, 5 \\
+\rowcolor{sand}4 Experiments and plots & \cn{experiments/} & Roles 2, 3 & numbers $\rightarrow$ 6 \\
+5 Interface & \cn{gui.py}, \cn{play.py}, screens & Roles 2, 3 & demo $\rightarrow$ 6, 7 \\
+\rowcolor{sand}6 Report and literature & \cn{report.pdf} & Roles 4, 5 & report $\rightarrow$ 7 \\
+7 Docs, viva, packaging & \cn{documentation.pdf}, \cn{study_guide.pdf}, cover sheet & Roles 5, 6 & submission $\rightarrow$ marker \\
+\hline
+\end{tabularx}
+
+\vspace{10pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{7}{roles} &
+\amzstat{8}{report sections} &
+\amzstat{6}{sources} &
+\amzstat{2176}{legal moves at the start} \\
+\end{tabularx}
+
+\vspace{10pt}
+{\footnotesize\color{muted}The seven estimates in this guide add up to about 102 hours, which is the project that is
+already in the repository. They are estimates, not measurements: only the numbers in the checklists are measured, and
+those come from the CSV files the experiments write.}
+
+\clearpage
+
+\amzrow{%
+\amzcard{THE PARALLEL PAIRS}{Two, then two}{%
+Roles 2 and 3 both need only Role 1, so they start together on day one. Roles 4 and 5 both need 2 and 3, so they start
+together once the search and the scoring exist. Nothing else overlaps: 6 waits for 4 and 5, and 7 waits for 5 and 6.}{0pt} &
+\amzcard{ONE RULE KEEPS IT PARALLEL}{Nobody edits another file}{%
+If a signature has to change, its owner changes it and says so in the same message, because five other people are coding
+against it. The contracts in the next section are the code as it stands in the repository, not a proposal.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{IF THE GROUP IS SMALLER}{The same order}{%
+Four people: 1+2+3, then 4+5, then 6, then 7. Two people: the engine (1--3) and everything else (4--7), in that order.
+One person: the order is still the order to build in, because each step is what the next one is tested against.}{0pt} &
+\amzcard{IF THE GROUP IS BIGGER}{Split the leaves}{%
+Roles 2 and 3 are the natural halves to widen: two searchers, or one person per heuristic. Roles 4 and 6 also split
+cleanly, experiments from tables, and sections from each other.}{0pt} \\
+}
+
+\vspace{12pt}
+\amzbox{\textbf{How to use your chapter.} Sections 1 to 8 are in the order you need them. Section 1 is the exact list of
+what you receive, copied from the code, so you never have to guess at somebody else's interface. Section 4 tells you how
+to test your part with nothing else finished. Section 5 is the checklist you tick before you call it done. Section 8 is
+an honest estimate of the work and the three ways it usually goes wrong.}
+
+\vspace{6pt}
+% =========================================================== the contract
+\amzbandplain{The contract everyone codes against}{The exact names and arguments, copied from the modules.}
+
+\amzrow{%
+\amzcard{A MOVE IS ONE INTEGER}{frm*10000 + to*100 + arrow}{%
+100 squares fit in two decimal digits each, so a whole turn is one  \cn{int}: the search can sort it, compare it, store it
+in a list and write it to a CSV without a class.  \cn{decode_move(move)} gives the three squares back.}{0pt} &
+\amzcard{FROZEN AND NOT FROZEN}{Names yes, bodies no}{%
+The names and the argument order are frozen: seven people cannot code against a moving target. What is inside a function
+is not: each owner may rewrite a body as long as the contract and the measured numbers still hold.}{0pt} \\
+}
+
+\vspace{8pt}
+\begin{amzcode}
+\begin{verbatim}
+# amazons/board.py  --  the rules, and the only thing everyone else imports
+EMPTY, WHITE, BLACK, ARROW = 0, 1, 2, 3
+N = 10   SIZE = 100
+RAYS[sq]              # 8 tuples of squares, one per queen direction
+BETWEEN[a][b]         # squares strictly between a and b on a queen line
+
+square_name(sq) -> 'd4'          parse_square('d4') -> 63
+encode_move(frm, to, arrow) -> int
+decode_move(move) -> (frm, to, arrow)
+move_name(move) -> 'd1-d4/f5'
+
+Board.initial()   Board.from_text(text)   board.to_text()   board.copy()
+board.cells           # bytearray(100): 0 empty, 1 white, 2 black, 3 arrow
+board.to_move         # WHITE or BLACK
+board.amazons         # {WHITE: [sq, ...], BLACK: [sq, ...]}
+board.ply             # plies played
+board.legal_moves()   -> list of encoded moves        # 2176 at the start
+board.has_moves()     -> bool
+board.make(move) / board.unmake(move)    # in place, exact inverses
+board.moves_from(frm)          # destinations for the GUI
+board.arrows_from(frm, to)     # arrow squares for the GUI
+\end{verbatim}
+\end{amzcode}
+
+\begin{amzcode}
+\begin{verbatim}
+# amazons/heuristics.py  --  every score is from the point of view of `player`
+reachable_map(cells, amazons) -> (count, seen)
+reachable_weighted(cells, amazons, decay=0.85) -> float
+mobility(cells, amazons) -> int
+h_territory(cells, amazons, player) -> int     # H1, territory by BFS
+h_mobility(cells, amazons, player) -> int      # H2, mobility
+h_hybrid(cells, amazons, player) -> int        # H3, the two added
+EVALUATORS = {'territory': ..., 'mobility': ..., 'hybrid': ...}
+evaluate(cells, amazons, player, name) -> int  # name None or 'none' scores 0
+\end{verbatim}
+\end{amzcode}
+
+\begin{amzcode}
+\begin{verbatim}
+# amazons/search.py  --  minimax, alpha-beta, move ordering
+INF = 10**9   MATE = 10**6   CENTER[sq]     # 0 at a corner, 9 in the middle
+
+Searcher(depth=2, heuristic='territory', ordering='static',
+         pruning=True, time_limit=None, order_min_depth=2)
+searcher.search(board) -> SearchResult
+
+SearchResult fields, in CSV order:
+    best_move   score      nodes     cutoffs   evaluations
+    time        depth      completed_depth     heuristic
+    ordering    pruning    branching
+SearchResult.as_dict() -> the twelve fields as a dict
+
+ordering: 'none' | 'static' | 'restrict' | 'history'
+pruning=True -> alpha-beta        pruning=False -> plain minimax
+\end{verbatim}
+\end{amzcode}
+
+\begin{amzcode}
+\begin{verbatim}
+# amazons/agent.py  --  a player is a searcher with the settings attached
+Agent(heuristic='territory', depth=2, time_limit=None,
+      ordering='restrict', pruning=True, name=None)
+agent.choose(board) -> SearchResult
+\end{verbatim}
+\end{amzcode}
+
+\amznote{Everything above is the code at commit 3ed7208. If your chapter needs a function that is not on this page, it
+does not exist yet, and you are the person adding it.}
+
+\vspace{10pt}
+\noindent{\sffamily\bfseries\small\color{ink}If the person you wait for is late}\par\nobreak\vspace{4pt}\nobreak
+
+\amzrow{%
+\amzcard{BLOCKED ON A SIGNATURE}{Write the call, not the file}{%
+Do not invent somebody else's function. Write the call you expect, put a one-line stub behind it, and keep building.
+The stub is thrown away the moment the real file lands.}{0pt} &
+\amzcard{BLOCKED ON A NUMBER}{Use the report, then re-run}{%
+Quote the number in the report and mark it in your notes. When the tables are rebuilt, the report and the tables move
+together; never one without the other.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{BLOCKED ON A DECISION}{A day, then decide}{%
+Timebox it. Two people arguing for a week costs more than the wrong answer, chosen once and written down where everyone
+can see it.}{0pt} &
+\amzcard{BLOCKED ON A PERSON}{Ask in the open}{%
+Ask in the group chat, not in a private message, so the answer is written down once and the other five can read it.}{0pt} \\
+}
+
+\vspace{12pt}
+\noindent{\sffamily\bfseries\small\color{ink}Where the code is}\par\nobreak\vspace{4pt}\nobreak
+\noindent\begin{tabularx}{\textwidth}{@{}p{4.9cm}p{2.2cm}p{5.6cm}r@{}}
+\arrayrulecolor{rulegrey}\hline
+\rowcolor{ink}{\color{white}\sffamily\bfseries File} & {\color{white}\sffamily\bfseries Owner} & {\color{white}\sffamily\bfseries Imported by} & {\color{white}\sffamily\bfseries Lines} \\
+\hline
+\cn{amazons/board.py} & Role 1 & Roles 2, 3, 4, 5 & 256 \\
+\rowcolor{sand}\cn{amazons/heuristics.py} & Role 3 & Roles 2, 4 & 109 \\
+\cn{amazons/search.py} & Role 2 & Roles 4, 5 & 189 \\
+\rowcolor{sand}\cn{amazons/agent.py} & Role 2 & Role 5 & 26 \\
+\cn{amazons/gui.py} & Role 5 & -- & 426 \\
+\rowcolor{sand}\cn{amazons/play.py} & Role 5 & -- & 113 \\
+\cn{experiments/} (7 files) & Role 4 & -- & 840 \\
+\rowcolor{sand}\cn{tests/test_rules.py} & Roles 1--3 & -- & 80 \\
+\hline
+\end{tabularx}
+\amznote{2,052 lines in total, counting \cn{amazons/__init__.py} (13). Measured with \cn{wc -l} on the repository, not estimated.}
+
+\clearpage
+
+% =========================================================== role 1
+\amzrole{1}{RULES AND BOARD}{You own the rules: what a position is, what one move is, and how fast the program can list every legal move.}
+
+\amzsummarypage
+{You own the rules: what a position is, what one move is, and how fast the program can list every legal move.}
+{\cn{amazons/board.py} (256 lines) and \cn{tests/test_rules.py} (80 lines). One class, nine functions, two tables built at
+import.}
+{Nothing. You are first: roles 2, 3, 4 and 5 all wait for this file, so it is the longest path in the graph.}
+{\cn{board.py} frozen, to roles 2 and 3 the day it is green; roles 4 and 5 get it through them. One message, one line:
+the file is frozen, a move is \cn{frm*10000 + to*100 + arrow}.}
+{\cn{amazons/heuristics.py}, \cn{amazons/search.py}, \cn{amazons/gui.py}, \cn{experiments/}. If a signature has to change,
+you change it and tell the five people who import you in the same message.}
+{\cn{len(Board.initial().legal_moves())} is exactly 2176, one pass takes about 0.3\,ms, and \cn{make} then \cn{unmake}
+restores the board on the first 50 moves.}
+{14}{Day one}
+
+\clearpage
+
+
+\amzsub{1 \;\textperiodcentered\; What you receive}
+Nothing at all. You are first. What you must not change is the encoding below, because five people will have it in their
+code before you finish.
+
+\begin{amzcode}
+\begin{verbatim}
+a move = frm * 10000 + to * 100 + arrow       # one int, decoded with divmod
+the board is cells[sq] with sq = row*10 + col, row 0 at the top (rank 10)
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{2 \;\textperiodcentered\; What you build}
+
+\amzrow{%
+\amzcard{BOARD.PY}{The position}{%
+\cn{class Board} keeps \cn{cells} (a bytearray of 100), \cn{to_move}, \cn{amazons} (the four squares of each side) and \cn{ply}.
+\cn{Board.initial()} puts the eight amazons on the standard squares.}{0pt} &
+\amzcard{BOARD.PY}{The two tables}{%
+\cn{_build_rays()} builds \cn{RAYS}: for each square, the eight queen lines leaving it. \cn{_build_between()} builds
+\cn{BETWEEN}, which move ordering uses. Both are built once, at import.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{BOARD.PY}{Move generation}{%
+\cn{legal_moves()} returns every legal move as one integer. \cn{has_moves()} stops at the first one, which is how the
+search tests for a loss. \cn{moves_from()} and \cn{arrows_from()} are the two halves the GUI needs.}{0pt} &
+\amzcard{BOARD.PY}{Make and unmake}{%
+\cn{make(move)} applies a move in place; \cn{unmake(move)} is its exact inverse. The search calls them millions of times,
+so a board is never copied inside a search.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{BOARD.PY}{Reading and writing}{%
+\cn{square_name}, \cn{parse_square}, \cn{move_name} turn a move into something a person can read. \cn{to_text()} and
+\cn{from_text()} are how the experiments load the seven fixed positions.}{0pt} &
+\amzcard{TESTS}{Five tests, no framework beyond unittest}{%
+Branching factor, make/unmake round trip, the arrow blocks, the arrow may land on the vacated square, and a boxed-in
+amazon is a loss.}{0pt} \\
+}
+
+\amzsub{3 \;\textperiodcentered\; Build it in this order}
+\begin{amzlist}
+\item The constants: \cn{EMPTY}, \cn{WHITE}, \cn{BLACK}, \cn{ARROW}, \cn{N}, \cn{SIZE}, \cn{DIRECTIONS}, and the two start tuples.
+\item \cn{_build_rays()} and \cn{_build_between()}. Check that \cn{RAYS[63]} has eight rays and that a corner square has three.
+\item The encoding helpers, so you can read any move: \cn{move_name(encode_move(d1, d4, f5))} must print \cn{d1-d4/f5}.
+\item \cn{Board.__init__}, \cn{initial()}, \cn{copy()}. Print \cn{Board.initial().ascii()} and compare it with the printed board in the report.
+\item \cn{legal_moves()}: for each amazon, walk each ray; for each empty destination, move the piece on the board and walk the rays again from there. Moving the piece instead of copying the board is what makes it fast enough.
+\item \cn{make()} and \cn{unmake()} as exact inverses, then the round-trip test.
+\item \cn{has_moves()}: the same loops, returning at the first legal move.
+\item \cn{to_text()} and \cn{from_text()}: ten board lines plus the side to move.
+\item \cn{moves_from()} and \cn{arrows_from()}: the same walks, returning squares instead of encoded moves, for the GUI.
+\end{amzlist}
+
+\amzsub{4 \;\textperiodcentered\; Test it without the others}
+\begin{amzcode}
+\begin{verbatim}
+python3 -m unittest discover -s tests -v
+python3 -c "import amazons.board as b; print(len(b.Board.initial().legal_moves()))"
+\end{verbatim}
+\end{amzcode}
+\amznote{Your five tests report ok, and the second line prints 2176. If it prints anything else the arrow loop is wrong:
+the arrow has to be shot from the square the amazon landed on, not from where it started.}
+
+\amzsub{5 \;\textperiodcentered\; Done means}
+\amzcheck{\cn{len(Board.initial().legal_moves())} is exactly 2176.}
+\amzcheck{\cn{make()} then \cn{unmake()} on the first 50 moves restores cells, amazons and \cn{to_move}.}
+\amzcheck{An arrow blocks its square, and an arrow may land on the square the amazon has just left.}
+\amzcheck{A boxed-in amazon has no move and \cn{has_moves()} returns False.}
+\amzcheck{One \cn{legal_moves()} pass on the start position takes about 0.3\,ms, the figure the report quotes.}
+\amzcheck{A position written with \cn{to_text()} reads back identical with \cn{from_text()}.}
+\amzcheck{The five rule tests pass without touching any other module.}
+
+\amzsub{6 \;\textperiodcentered\; What you hand on}
+\amzrowiii{%
+\amzcard{WHAT}{board.py, frozen}{%
+The module and the encoding, with its five tests green.}{0pt} &
+\amzcard{TO WHOM}{Roles 2, 3, 4, 5}{%
+All four import \cn{Board}; 4 also needs \cn{to_text}/\cn{from_text} for the positions.}{0pt} &
+\amzcard{IN WHAT FORM}{Pushed, plus one line}{%
+The file on main, and one message: board.py is frozen, a move is \cn{frm*10000 + to*100 + arrow}, API as in the guide.}{0pt} \\
+}
+
+\amzsub{7 \;\textperiodcentered\; In the viva}
+\amzbox{``A state is 100 cells, the side to move, and the four squares of each side's amazons.''
+\par\vspace{3pt}
+``An action is two queen moves, the amazon and then the arrow, stored as one integer so the search can sort and compare
+moves cheaply.''
+\par\vspace{3pt}
+``The start position has 2176 legal moves, and generating all of them takes about 0.3\,ms.''}
+
+\amzsub{8 \;\textperiodcentered\; Effort and risk}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\amzstat{14}{hours, roughly} &
+{\footnotesize\color{ink}\textbf{The three ways this goes wrong.} \textbf{The arrow is shot from the wrong square:} if you do
+not move the amazon on \cn{cells} first, every count is wrong and nothing looks broken. \textbf{An \cn{unmake()} that is
+not the exact inverse:} forgetting the amazon list, not just the cells, gives plausible but wrong scores.
+\textbf{Copying the board at every node:} the easy way to be correct, and the fast way to be far too slow.} \\
+\end{tabularx}
+
+\clearpage
+
+% =========================================================== role 2
+\amzrole{2}{SEARCH}{You own the search: given a position, look ahead, and return the move with the best score, as fast as alpha-beta allows.}
+
+\amzsummarypage
+{You own the search: given a position, look ahead, and return the move with the best score, as fast as alpha-beta allows.}
+{\cn{amazons/search.py} (189 lines) and \cn{amazons/agent.py} (26 lines): \cn{Searcher}, \cn{SearchResult}, the four
+ordering modes, and the \cn{Agent} wrapper.}
+{Role 1's \cn{board.py}: \cn{Board}, \cn{make}/\cn{unmake}, \cn{legal_moves}, \cn{RAYS}, \cn{BETWEEN}. Role 3's
+\cn{evaluate()}, but you can start with the \cn{'none'} heuristic and add the real one the day it lands.}
+{\cn{Searcher.search(board) -> SearchResult} to roles 4 and 5, and the node counts that become Table 2.}
+{\cn{heuristics.py}: you call \cn{evaluate}, you never write it. \cn{board.py}, \cn{gui.py}, \cn{experiments/}.}
+{alpha-beta at depth 2 on the start position returns its best move in 8463 nodes against plain minimax's 4,309,329, and
+the four ordering modes print 8652, 8593, 8463, 8463.}
+{15}{Day one}
+
+\clearpage
+
+
+\amzsub{1 \;\textperiodcentered\; What you receive}
+From Role 1, the board. From Role 3, one function, which you can stub as \cn{return 0} on your first day so that you are
+never blocked.
+
+\begin{amzcode}
+\begin{verbatim}
+from amazons.board import Board, BETWEEN, N, SIZE, decode_move
+from amazons import heuristics
+
+board.legal_moves() -> list[int]          # 2176 at the start
+board.make(move) / board.unmake(move)     # in place, exact inverses
+board.has_moves() -> bool                 # the terminal test
+board.cells, board.amazons, board.to_move
+
+heuristics.evaluate(cells, amazons, player, name) -> int    # Role 3
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{2 \;\textperiodcentered\; What you build}
+
+\amzrow{%
+\amzcard{SEARCH.PY}{The result}{%
+\cn{class SearchResult} carries twelve fields: \cn{best_move}, \cn{score}, \cn{nodes}, \cn{cutoffs}, \cn{evaluations},
+\cn{time}, \cn{depth}, \cn{completed_depth}, \cn{heuristic}, \cn{ordering}, \cn{pruning}, \cn{branching}. \cn{as_dict()} is what
+the experiments write to CSV.}{0pt} &
+\amzcard{SEARCH.PY}{The recursion}{%
+\cn{Searcher._search(board, depth, alpha, beta, ply)} is negamax: every score is from the side to move, so the parent
+negates the child. At \cn{depth == 0} it tests \cn{has_moves()} and scores the leaf with \cn{heuristics.evaluate}.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{SEARCH.PY}{The root}{%
+\cn{_root(board, depth)} tries every legal move at the top, keeps the best and returns \cn{(score, move, n_moves)}. The
+last value is the branching factor the experiments record.}{0pt} &
+\amzcard{SEARCH.PY}{The pruning}{%
+With \cn{pruning=True} the child is called with \cn{(-beta, -alpha)} and the loop cuts when \cn{alpha >= beta}, counting a
+cutoff. With \cn{pruning=False} it passes \cn{(-INF, INF)}: the same code is then plain minimax.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{SEARCH.PY}{The ordering}{%
+\cn{_order(board, moves, depth, root=False)}. \cn{'static'} sorts by how central the destination and arrow squares are.
+\cn{'restrict'} adds the squares an arrow cuts off between the opponent's amazons. \cn{'history'} adds a table of the square
+pairs that caused cutoffs.}{0pt} &
+\amzcard{SEARCH.PY}{The clock}{%
+\cn{search()} loops \cn{depth} from 1 to \cn{self.depth} and keeps the last completed depth. With a \cn{time_limit} the
+deadline is checked every 512 nodes and \cn{SearchTimeout} ends the loop without losing the earlier result.}{0pt} \\
+}
+
+\amzsub{3 \;\textperiodcentered\; Build it in this order}
+\begin{amzlist}
+\item Plain negamax, \cn{pruning=False}, \cn{ordering='none'}, depth 1. It only has to return a legal move.
+\item Alpha-beta: the same loop, passing \cn{(-beta, -alpha)} and cutting when \cn{alpha >= beta}. Count the cutoffs.
+\item The depth loop with iterative deepening, and fill in every field of \cn{SearchResult}.
+\item Ordering: \cn{'static'}, then \cn{'restrict'}, then \cn{'history'} with its table.
+\item The time limit: deadline, \cn{SearchTimeout}, a check every 512 nodes, keep the last completed depth.
+\item The history bonus: \cn{depth * depth} added to the square pair that produced a cutoff.
+\end{amzlist}
+
+\amzsub{4 \;\textperiodcentered\; Test it without the others}
+\begin{amzcode}
+\begin{verbatim}
+python3 -m unittest discover -s tests -v
+python3 -m amazons.play --selfplay --plies 4 --quiet
+\end{verbatim}
+\end{amzcode}
+\amznote{The two search tests report ok. The second command prints a node count and a score; the whole suite takes about
+45 seconds, almost all of it in \cn{test_alpha_beta_matches_minimax}, which is the test that matters most.}
+
+\amzsub{5 \;\textperiodcentered\; Done means}
+\amzcheck{The same score as plain minimax at depth 2 on the position after move 100, with fewer nodes.}
+\amzcheck{\cn{ab-H1-d1} on the start position: 8463 nodes in 1.48\,s, move \cn{g1-g5/g1}.}
+\amzcheck{\cn{ab-none-d1} on the start position: 2176 nodes in 0.39\,s.}
+\amzcheck{The four ordering modes give 8652, 8593, 8463 and 8463 nodes at the start.}
+\amzcheck{A 5.0\,s budget at the start still completes depth 2.}
+\amzcheck{\cn{SearchResult.as_dict()} has exactly the twelve keys the CSV writer expects.}
+\amzcheck{\cn{nodes}, \cn{cutoffs} and \cn{evaluations} are reset at the start of every \cn{search()} call.}
+
+\amzsub{6 \;\textperiodcentered\; What you hand on}
+\amzrowiii{%
+\amzcard{WHAT}{search.py and the field names}{%
+The module, the twelve \cn{SearchResult} fields in order, and the fact that \cn{'restrict'} is the default ordering.}{0pt} &
+\amzcard{TO WHOM}{Roles 4 and 5}{%
+Role 4 records every field in a CSV row; Role 5 prints them in the statistics panel.}{0pt} &
+\amzcard{IN WHAT FORM}{Pushed, plus one line}{%
+\cn{Searcher(depth, heuristic, ordering, pruning, time_limit).search(board)} returns a \cn{SearchResult}.}{0pt} \\
+}
+
+\amzsub{7 \;\textperiodcentered\; In the viva}
+\amzbox{``The search is negamax: one score, from the side to move, negated at every level.''
+\par\vspace{3pt}
+``Alpha-beta returns the same move and the same score as plain minimax and only skips branches that cannot change the
+answer. At depth 2 on the start position that is 4,309,329 nodes down to 8463, 99.8\% of the tree, about a factor of 500.''
+\par\vspace{3pt}
+``Move ordering changes little here: 8652 nodes without it, 8463 with it, because the arrow square matters more than the
+order you try moves in.''}
+
+\amzsub{8 \;\textperiodcentered\; Effort and risk}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\amzstat{15}{hours, roughly} &
+{\footnotesize\color{ink}\textbf{The three ways this goes wrong.} \textbf{A missing \cn{unmake()} on the exception path:}
+wrap the recursive call in \cn{try/finally} or the board quietly corrupts. \textbf{Counters not reset between searches:}
+every CSV row after the first is wrong. \textbf{Pruning left on for the minimax configuration:} the pruning table then
+measures nothing, which is the one number the report leans on hardest.} \\
+\end{tabularx}
+
+\clearpage
+
+% =========================================================== role 3
+\amzrole{3}{HEURISTICS}{You own the scoring: three evaluation functions that turn a position into one number, from the side to move.}
+
+\amzsummarypage
+{You own the scoring: three evaluation functions that turn a position into one number, from the side to move.}
+{\cn{amazons/heuristics.py} (109 lines), and \cn{docs/heuristics_memo.md}, the one-page note on what each heuristic
+measures, which role 6 quotes in the discussion.}
+{Role 1's \cn{board.py}: \cn{cells}, \cn{amazons} and the queen walks. Nothing else, and nothing from role 2.}
+{\cn{evaluate(cells, amazons, player, name)} to roles 2, 4 and 5, and the memo to role 6.}
+{\cn{search.py}, \cn{board.py}, \cn{experiments/}. You run the heuristic suite; role 4 owns the script and the CSVs.}
+{H1 returns 0 on the symmetric start position, the three names in \cn{EVALUATORS} are exactly \cn{'territory'},
+\cn{'mobility'} and \cn{'hybrid'}, and with H1 the start position searches in 8463 nodes and 1.48\,s, with H2 in 116318.}
+{14}{Day one}
+
+\clearpage
+
+
+\amzsub{1 \;\textperiodcentered\; What you receive}
+From Role 1: the raw position, and the ray table you will walk. No board object is needed, and none is passed.
+
+\begin{amzcode}
+\begin{verbatim}
+from amazons.board import EMPTY, RAYS, SIZE
+
+cells     # bytearray(100): 0 empty, 1 white, 2 black, 3 arrow
+amazons   # {1: [sq, ...], 2: [sq, ...]}
+RAYS[sq]  # the eight queen lines leaving sq, as tuples of squares
+
+# contract: return an int from the point of view of `player`
+# positive is good for player; the search negates it at the next level up
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{2 \;\textperiodcentered\; What you build}
+
+\amzrow{%
+\amzcard{H1}{Territory by BFS}{%
+\cn{h_territory(cells, amazons, player)}: flood fill from each side's amazons over queen moves, count the empty squares
+each side can reach, return mine minus theirs. Built on \cn{reachable_map(cells, amazons)}, which returns
+\cn{(count, seen)}.}{0pt} &
+\amzcard{H2}{Mobility}{%
+\cn{h_mobility(cells, amazons, player)}: \cn{mobility(cells, amazons)} counts the queen destinations of one side's
+amazons; the heuristic is mine minus theirs. No BFS, so it is the cheapest of the three.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{H3}{The extension}{%
+\cn{h_hybrid(cells, amazons, player)} is \cn{h_territory} plus \cn{h_mobility}, both counted exactly as in H1 and H2 and
+simply added. It is the third option, never a replacement for the two the brief asks for.}{0pt} &
+\amzcard{THE DISPATCH}{One name, four answers}{%
+\cn{EVALUATORS} maps \cn{'territory'}, \cn{'mobility'} and \cn{'hybrid'} to the three functions. \cn{evaluate(cells, amazons,
+player, name)} looks the name up and returns 0 for \cn{None} or \cn{'none'}: no heuristic, so the search only sees wins and
+losses.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrowiii{\amzcard{THE HELPERS}{Written, not used}{%
+\cn{reachable_weighted(cells, amazons, decay=0.85)} weights a square reached at BFS depth $d$ by $0.85^d$. No number in the
+report depends on it.}{} &
+\amzcard{THE SCALE}{Why H3 looks like H2}{%
+Both terms count squares, roughly 0 to 100, so adding them keeps the scale. That is why H3 reports the same node counts as
+H2 at the start and at p10: 116318 and 48165.}{} &
+\amzcard{THE MEMO}{One page, for role 6}{%
+\cn{docs/heuristics_memo.md}: what each one measures, what a call costs at a leaf, which you would keep, and what 8463
+against 116318 says about the trade. Role 6 quotes it in the discussion.}{}}
+
+\amzsub{3 \;\textperiodcentered\; Build it in this order}
+\begin{amzlist}
+\item \cn{mobility()}: the plain queen walk, no BFS. Check that a boxed-in amazon scores 0.
+\item \cn{reachable_map()}: the BFS. Mark a square as seen before you push it, or the fill loops for ever.
+\item \cn{h_territory()}: me minus them.
+\item \cn{h_mobility()} on top of \cn{mobility()}.
+\item \cn{h_hybrid()}: the sum, nothing else.
+\item \cn{EVALUATORS} and \cn{evaluate()}, including the \cn{'none'} case that returns 0.
+\item \cn{reachable_weighted()}, if you want the extension written down.
+\end{amzlist}
+
+\amzsub{4 \;\textperiodcentered\; Test it without the others}
+\begin{amzcode}
+\begin{verbatim}
+python3 -m unittest discover -s tests -v
+python3 -m amazons.play --selfplay --plies 2 --quiet
+\end{verbatim}
+\end{amzcode}
+\amznote{The two heuristic tests report ok, and the second line prints 0: the start position is symmetric, so neither
+side has more territory. A number other than 0 there means the fill is counting the amazons themselves.}
+
+\amzsub{5 \;\textperiodcentered\; Done means}
+\amzcheck{H1 returns 0 on the start position, which is symmetric.}
+\amzcheck{H1 falls after the arrow \cn{d1-d4/d7}, which takes squares away from White.}
+\amzcheck{\cn{evaluate(..., 'none')} returns 0 for every non-terminal leaf.}
+\amzcheck{The three names in \cn{EVALUATORS} are exactly \cn{'territory'}, \cn{'mobility'} and \cn{'hybrid'}.}
+\amzcheck{With H1 the start position searches in 8463 nodes and 1.48\,s; with H2 it is 116318 nodes. If your numbers are
+far from those, the interface is wrong, not the search.}
+\amzcheck{Every evaluator returns an \cn{int}, not a float, so scores compare exactly.}
+\amzcheck{An added check of your own: for each evaluator, the score for White is the negative of the score for Black on
+the same position.}
+
+\amzsub{6 \;\textperiodcentered\; What you hand on}
+\amzrowiii{%
+\amzcard{WHAT}{heuristics.py and the three names}{%
+The module, and the exact strings \cn{'territory'}, \cn{'mobility'}, \cn{'hybrid'}, \cn{'none'}.}{0pt} &
+\amzcard{TO WHOM}{Roles 2, 4, 5}{%
+Role 2 calls \cn{evaluate} at every leaf; Role 4 runs the three side by side; Role 5 offers them in a dropdown.}{0pt} &
+\amzcard{IN WHAT FORM}{Pushed, plus one line}{%
+\cn{evaluate(cells, amazons, player, name)} with \cn{name} in that set of four strings.}{0pt} \\
+}
+
+\amzsub{7 \;\textperiodcentered\; In the viva}
+\amzbox{``H1 is territory by BFS: the number of empty squares each side can reach, subtracted.''
+\par\vspace{3pt}
+``H2 is mobility: the number of queen moves each side has, subtracted. It is cheaper because it needs no flood fill.''
+\par\vspace{3pt}
+``H3 is the extension, the two added. The two required heuristics are applied separately in the tables, so H3 never
+stands in for either of them.''}
+
+\amzsub{8 \;\textperiodcentered\; Effort and risk}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\amzstat{14}{hours, roughly} &
+{\footnotesize\color{ink}\textbf{The three ways this goes wrong.} \textbf{A BFS that marks squares after pushing them:}
+the same square is counted several times and territory drifts upwards. \textbf{Counting the amazons' own squares:}
+territory starts at 8 instead of 0 and the symmetry test fails. \textbf{Adding two terms of similar size in H3:} a large
+territory difference can hide a mobility problem, which is exactly what the discussion section says.} \\
+\end{tabularx}
+
+\clearpage
+
+% =========================================================== role 4
+\amzrole{4}{EXPERIMENTS AND PLOTS}{You own the measurements: the fixed positions, the four experiment suites, and the tables and plots the report quotes.}
+
+\amzsummarypage
+{You own the measurements: the seven fixed positions, the four experiment suites, and every number the report quotes.}
+{\cn{experiments/} (seven files, 840 lines), the CSV files it writes, and the plots in \cn{figures/}.}
+{\cn{search.py} from role 2 and \cn{heuristics.py} from role 3, callable. The seven positions and the harness do not need
+them, so build those first.}
+{The CSVs, the finished tables and the plots to role 6. Nothing in the report is typed by hand, and that is your rule.}
+{The engine modules. If a number looks wrong you report it to roles 2 and 3; you never change their code to make a table
+look better.}
+{One command runs the four suites end to end, every row of Table 2 and the ordering table rebuilds from the CSVs, and the
+branching counts come out 2176, 849, 569, 165, 81, 54, 23.}
+{15}{Day two}
+
+\clearpage
+
+
+\amzsub{1 \;\textperiodcentered\; What you receive}
+From Role 2, a searcher that records what it did. From Role 3, the three heuristics. From Role 1, the position text format
+that makes a fixed position a fixed position.
+
+\begin{amzcode}
+\begin{verbatim}
+from amazons.board import Board, WHITE, BLACK, move_name
+from amazons.search import Searcher
+from amazons import heuristics
+from positions import POSITIONS        # {'start': text, 'p10': text, ...}
+
+searcher = Searcher(depth=..., heuristic=..., ordering=..., pruning=...)
+searcher.search(board) -> SearchResult
+# fields you must record: nodes, cutoffs, evaluations, time, score,
+#                         best_move, completed_depth, branching
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{2 \;\textperiodcentered\; What you build}
+
+\amzrow{%
+\amzcard{POSITIONS.PY}{The seven fixed positions}{%
+\cn{POSITIONS} maps a name to a position text: \cn{start}, \cn{p10}, \cn{p20}, \cn{p30}, \cn{p40}, \cn{p50}, \cn{p60}. Every
+configuration is measured on these, so any two rows are comparable.}{0pt} &
+\amzcard{MAKE\_POSITIONS.PY}{Where they came from}{%
+Plays one self-play game and saves the position at plies 0, 10, 20, 30, 40, 50 and 60, plus \cn{branching.csv} with the
+legal-move count at each ply.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{RUN\_EXPERIMENTS.PY}{The four suites}{%
+\cn{suite_bench} (fourteen configurations in \cn{BENCH_CONFIGS}), \cn{suite_ordering} (four modes on start and p20),
+\cn{suite_depth} (four time budgets on start, p10, p20), \cn{suite_games} (three heuristic against heuristic games). One
+CSV per suite.}{0pt} &
+\amzcard{RUN\_EXPERIMENTS.PY}{Resumable by design}{%
+Each finished row is appended and its key saved in \cn{results/state.json}, so \cn{--budget} seconds can be run again and
+again and the next run continues. \cn{FIELDS} fixes the column order.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{RUN\_EXPERIMENTS.PY}{The games}{%
+\cn{play_game(game_id, white_h, black_h, max_plies=120)} plays a whole game at depth 2, records every ply, and
+adjudicates on territory if the ply cap is reached.}{0pt} &
+\amzcard{MAKE\_TABLES.PY / MAKE\_FIGURES.PY}{The outputs}{%
+Read the CSVs and write \cn{docs/tables/tab_*.tex} and \cn{figures/fig_*.png}. No number in the report is typed by
+hand, which is the whole point of the pair.}{0pt} \\
+}
+
+\amzsub{3 \;\textperiodcentered\; Build it in this order}
+\begin{amzlist}
+\item \cn{positions.py}, generated by \cn{make_positions.py}. Print the seven names and one of the texts.
+\item One bench configuration end to end: run the search, write one CSV row, read the row.
+\item The other thirteen configurations. Use a small budget and run it again until it prints complete.
+\item The ordering, depth and games suites.
+\item \cn{make_tables.py}, then check Table 3 against the CSV by eye, row by row.
+\item \cn{make_figures.py}, then look at the four plots.
+\end{amzlist}
+
+\amzsub{4 \;\textperiodcentered\; Test it without the others}
+\begin{amzcode}
+\begin{verbatim}
+python3 experiments/make_positions.py
+python3 experiments/run_experiments.py --suite bench --budget 60
+python3 experiments/make_tables.py
+python3 experiments/make_figures.py
+\end{verbatim}
+\end{amzcode}
+\amznote{The runner prints one line per finished row and then \cn{[bench] complete}, or \cn{paused} if the budget ran out,
+in which case run the same command again. The runner appends: to re-measure from scratch, move
+\cn{experiments/results/} aside first rather than deleting single rows.}
+
+\amzsub{5 \;\textperiodcentered\; Done means}
+\amzcheck{\cn{bench.csv}, \cn{ordering.csv}, \cn{depth.csv}, \cn{games.csv} and \cn{branching.csv} exist and are in \cn{FIELDS} order.}
+\amzcheck{Table 1 legal moves: 2176, 849, 569, 165, 81, 54, 23 at plies 0 to 60.}
+\amzcheck{Table 3 at the start: H1 8463 nodes in 1.48\,s, H2 116318 in 1.33\,s, H3 116318 in 20.95\,s.}
+\amzcheck{Table 4 at the start: 8652, 8593, 8463, 8463 for none, static, restrict, history.}
+\amzcheck{Table 5: a 5.0\,s budget at the start completes depth 2.}
+\amzcheck{Table 6: 84, 76 and 85 plies, won by black, black and white.}
+\amzcheck{Deleting \cn{docs/tables/} and \cn{figures/} and re-running the two writers rebuilds them identically.}
+
+\amzsub{6 \;\textperiodcentered\; What you hand on}
+\amzrowiii{%
+\amzcard{WHAT}{The CSVs, six tables, the figures}{%
+\cn{results/*.csv}, \cn{docs/tables/tab_*.tex}, \cn{figures/fig_*.png}.}{0pt} &
+\amzcard{TO WHOM}{Role 6, then 5 and 7}{%
+Role 6 places every table and figure; Roles 5 and 7 quote the headline numbers.}{0pt} &
+\amzcard{IN WHAT FORM}{Pushed, plus the short list}{%
+The files on main, and a message with the six numbers you would quote if you had to choose.}{0pt} \\
+}
+
+\amzsub{7 \;\textperiodcentered\; In the viva}
+\amzbox{``Every number in the report comes from a CSV under \cn{experiments/results}, written by one runner, so nothing is
+typed by hand.''
+\par\vspace{3pt}
+``The seven positions are fixed, so every configuration is compared on the same positions at the same depth.''
+\par\vspace{3pt}
+``Full minimax at depth 2 on the start position would visit 4,309,329 nodes, so it is only run on the two late positions;
+the dash in the table is where it was not attempted.''}
+
+\amzsub{8 \;\textperiodcentered\; Effort and risk}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\amzstat{15}{hours, roughly} &
+{\footnotesize\color{ink}\textbf{The three ways this goes wrong.} \textbf{The timings belong to one machine:} quote them
+as measured here and say so, never as a property of the algorithm. \textbf{A suite that stops at the budget looks like a
+failure:} it is resumable, run it again. \textbf{Minimax at depth 2 on an early position is hours of work:} do not
+``fix'' that by changing the configuration; the dash in the table is the honest answer.} \\
+\end{tabularx}
+
+\clearpage
+
+% =========================================================== role 5
+\amzrole{5}{INTERFACE}{You own the interface: the board the marker clicks on, the statistics panel, and the terminal version that proves the engine plays.}
+
+\amzsummarypage
+{You own the interface: the board the marker clicks on, the statistics panel, and the terminal version that proves the
+engine plays.}
+{\cn{amazons/gui.py} (426 lines), \cn{amazons/play.py} (113 lines), and the screenshots in \cn{docs/screens/} that roles 6
+and 7 both use.}
+{\cn{Searcher} and \cn{SearchResult} from role 2, \cn{EVALUATORS} from role 3, \cn{moves_from} and \cn{arrows_from} from
+role 1. Start with stubs and swap them in.}
+{A running GUI, its five routes, and \cn{play.py}, to roles 6 and 7 for the report and the manual.}
+{The engine. The GUI calls \cn{search} and \cn{evaluate}; it never scores a position itself, and it never edits a module
+it did not write.}
+{A full game can be played, undone and replayed in the browser, the panel shows nodes, cutoffs and time for every AI move,
+and \cn{play.py} finishes a self-play game with no window open.}
+{16}{Day two}
+
+\clearpage
+
+
+\amzsub{1 \;\textperiodcentered\; What you receive}
+From Role 2, a player. From Role 1, the two half-moves the clicks need and the names of the squares.
+
+\begin{amzcode}
+\begin{verbatim}
+from amazons.agent import Agent
+from amazons.board import Board, WHITE, BLACK, encode_move, decode_move, move_name
+
+board.moves_from(frm)          -> list[int]    # where the picked amazon can go
+board.arrows_from(frm, to)     -> list[int]    # where the arrow can go from there
+
+Agent(heuristic=..., depth=..., time_limit=..., ordering='restrict',
+      pruning=True, name=None).choose(board) -> SearchResult
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{2 \;\textperiodcentered\; What you build}
+
+\amzrow{%
+\amzcard{GUI.PY}{The game state}{%
+\cn{class Game} holds the board, the human side and the agent. \cn{state()} returns the JSON the page draws: \cn{board},
+\cn{to_move}, \cn{human}, \cn{legal}, \cn{last_move}, \cn{log}, \cn{stats}, \cn{message}, \cn{game_over}.}{0pt} &
+\amzcard{GUI.PY}{The actions}{%
+\cn{reset(human, algorithm, heuristic, depth, time_limit)}, \cn{human_move(frm, to, arrow)}, \cn{ai_move()},
+\cn{undo()} (a whole turn, yours and the reply), \cn{_play()}, \cn{_stats_text()}.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{GUI.PY}{The server}{%
+\cn{Handler} answers \cn{GET /} with the page and \cn{POST} on \cn{/api/state}, \cn{/api/new}, \cn{/api/move}, \cn{/api/ai} and
+\cn{/api/undo} with the new state as JSON. \cn{main()} starts a \cn{ThreadingHTTPServer} on 127.0.0.1:8000 and opens the
+browser.}{0pt} &
+\amzcard{GUI.PY}{The page}{%
+\cn{PAGE} is one HTML string with its CSS and JavaScript inline: the board, four panels (new game, statistics, move log,
+message) and the click handling for from, then to, then arrow.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{PLAY.PY}{The terminal twin}{%
+\cn{parse_move} accepts \cn{d1-d4/f5} and \cn{d1 d4 f5}, \cn{print_state} draws the board, \cn{main()} takes
+\cn{--human}, \cn{--heuristic}, \cn{--algorithm}, \cn{--depth}, \cn{--time}, \cn{--ordering}, \cn{--selfplay}, \cn{--plies},
+\cn{--quiet}.}{0pt} &
+\amzcard{THE PANEL}{Nine lines, all measured}{%
+Algorithm, heuristic, depth and completed depth, nodes, cutoffs, leaf evaluations, time, score and the move chosen. Every
+value comes from \cn{SearchResult}; nothing is invented for the screen.}{0pt} \\
+}
+
+\amzsub{3 \;\textperiodcentered\; Build it in this order}
+\begin{amzlist}
+\item \cn{play.py} first: the cheapest proof that the engine plays at all.
+\item \cn{Game} and \cn{state()} with no HTTP, driven from a Python prompt.
+\item The five routes and the JSON state.
+\item The page: draw the board from the \cn{cells} array, then the three clicks.
+\item The statistics panel from \cn{_stats_text()}.
+\item Undo, the game-over message, and the settings panel (algorithm, heuristic, depth, time limit).
+\end{amzlist}
+
+\amzsub{4 \;\textperiodcentered\; Test it without the others}
+\begin{amzcode}
+\begin{verbatim}
+python3 -m amazons.play --selfplay --plies 6 --quiet
+python3 -m amazons.gui --no-browser
+curl -s localhost:8000/api/state | head -c 200
+\end{verbatim}
+\end{amzcode}
+\amznote{The terminal prints six AI moves with their node counts and times. The last line prints JSON that starts with a
+\cn{board} array of 100 numbers; if the page is blank, that array is what the page is failing to draw.}
+
+\amzsub{5 \;\textperiodcentered\; Done means}
+\amzcheck{localhost:8000 shows a 10 by 10 board with eight amazons on the standard squares.}
+\amzcheck{A move takes three clicks, the amazon, the destination, then the arrow, and an illegal click is refused.}
+\amzcheck{The AI answers, and the panel shows nodes, cutoffs, leaf evaluations, time, score and the move.}
+\amzcheck{Undo takes back your move and the reply, so it is your turn again.}
+\amzcheck{A side with no legal move produces the winning message, not an error.}
+\amzcheck{The terminal accepts \cn{d1-d4/f5} and \cn{d1 d4 f5} and rejects an illegal move without crashing.}
+\amzcheck{Every number on the screen comes from a \cn{SearchResult} field.}
+
+\amzsub{6 \;\textperiodcentered\; What you hand on}
+\amzrowiii{%
+\amzcard{WHAT}{The demo and one paragraph}{%
+The two commands, a screenshot of a position in play, and the paragraph that describes the screen in Section 3.3.}{0pt} &
+\amzcard{TO WHOM}{Roles 6 and 7}{%
+Role 6 needs the interface described in the report; Role 7 needs it in the manual's ``how to start it'' section.}{0pt} &
+\amzcard{IN WHAT FORM}{Pushed, with the screenshot}{%
+Both modules on main, the screenshot in the repo, and the paragraph as plain text in the message.}{0pt} \\
+}
+
+\amzsub{7 \;\textperiodcentered\; In the viva}
+\amzbox{``The interface never chooses a move: it calls \cn{Agent.choose} and prints the \cn{SearchResult} it gets back.''
+\par\vspace{3pt}
+``A move is three clicks because a turn is two steps, the amazon and then the arrow, and the page shows which squares are
+legal after each click.''
+\par\vspace{3pt}
+``There is a terminal version too, so the engine can be shown working without a browser.''}
+
+\amzsub{8 \;\textperiodcentered\; Effort and risk}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\amzstat{16}{hours, roughly} &
+{\footnotesize\color{ink}\textbf{The three ways this goes wrong.} \textbf{A depth-2 move takes about 1.5\,s at the start
+and 4.5\,s at p20:} the page has to show that it is thinking rather than look dead. \textbf{The page and the JSON have to
+agree exactly:} one renamed field and the board silently stops drawing. \textbf{Three clicks is one more than people
+expect:} show the selected square and the legal arrows clearly, or the marker will think it is broken.} \\
+\end{tabularx}
+
+\clearpage
+
+% =========================================================== role 6
+\amzrole{6}{REPORT AND LITERATURE}{You own the report: the eight sections, the literature, the tables and figures, and the mapping to the marking scheme.}
+
+\amzsummarypage
+{You own the report: the eight sections, the literature, the tables and figures, and the mapping to the marking scheme.}
+{\cn{report.tex} and its four parts, the six sources, the assembled \cn{report.pdf} (19 pages).}
+{The CSVs and plots from role 4, the screenshots from role 5, the memo from role 3. The method sections can be written
+before any of them, straight from the code.}
+{\cn{report.pdf} to role 7, which writes the manual and the study guide from it.}
+{The code and the numbers. If a number disagrees with the CSV, role 4 re-runs the experiment; you never edit the number
+to fit the sentence.}
+{All eight sections are present in the brief's order, every table traces to a CSV, the six sources are cited and
+discussed, and Appendix A maps every row of the marking scheme to the section that answers it.}
+{15}{Day three}
+
+\clearpage
+
+
+\amzsub{1 \;\textperiodcentered\; What you receive}
+From Role 4, six generated tables and the figures. From Role 5, the paragraph that describes the screen.
+
+\begin{amzcode}
+\begin{verbatim}
+docs/tables/tab_space.tex     Table 1  the seven positions and their branching
+docs/tables/tab_pruning.tex   Table 2  plain minimax against alpha-beta
+docs/tables/tab_heur.tex      Table 3  the three heuristics
+docs/tables/tab_order.tex     Table 4  the four ordering modes
+docs/tables/tab_depth.tex     Table 5  iterative deepening
+docs/tables/tab_games.tex     Table 6  three head-to-head games
+
+figures/fig_*.png             the plots        docs/diagrams/*.png   the diagrams
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{2 \;\textperiodcentered\; What you build}
+
+\amzrow{%
+\amzcard{PART0 TO PART3}{The eight sections}{%
+1 Introduction and Overview, 2 Representation of States, Actions and the State Space, 3 Proposed Solution and System
+Design, 4 Design of the Heuristic Functions, 5 Applied Algorithms, 6 Experiments and Results, 7 Analysis and Discussion,
+8 Conclusion and Future Work.}{0pt} &
+\amzcard{PART3}{The literature}{%
+Six sources, each cited and each discussed: Snatzke (2004); Kloetzer and Bouzy (2009); Kloetzer, Iida and Bouzy (2008)
+and (2007); Knuth and Moore (1975); Browne et al.\ (2012).}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{PART3}{The two appendices}{%
+Appendix A maps every row of the marking scheme to the section that answers it. Appendix B lists the four commands that
+run the program.}{0pt} &
+\amzcard{REPORT\_STYLE.TEX}{The design system}{%
+The macros that make the pages: \cn{\textbackslash amzband}, \cn{\textbackslash amzcard}, \cn{\textbackslash amzstat},
+\cn{\textbackslash amzstep}, \cn{\textbackslash amztab}, \cn{\textbackslash amzfig}, \cn{\textbackslash amzsub}. Use them
+instead of inventing a layout.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{DOCS/BUILD.SH}{The build}{%
+Assembles \cn{report.tex} from the four parts and builds all three PDFs, printing the error count and the page count for
+each.}{0pt} &
+\amzcard{THE SHAPE}{Eight sections, six tables}{%
+Two heuristics applied separately, alpha-beta once for each of them, a benchmark of the two algorithms, a discussion,
+and an appendix that proves the marking scheme is covered.}{0pt} \\
+}
+
+\amzsub{3 \;\textperiodcentered\; Build it in this order}
+\begin{amzlist}
+\item Sections 2 and 4 first: representation and the heuristics need no numbers.
+\item Section 5 with the pipeline, the pruning figure and the two stat cards.
+\item Section 6 from the tables. Place every table with \cn{\textbackslash amztab} so its caption cannot drift to another page.
+\item Sections 1, 3 and 7 around them, then 8.
+\item The references and Appendix A, then check every marking row is answered.
+\item Read the whole thing on paper once. The numbers that matter should be findable without reading a paragraph.
+\end{amzlist}
+
+\amzsub{4 \;\textperiodcentered\; Test it without the others}
+\begin{amzcode}
+\begin{verbatim}
+sh docs/build.sh
+\end{verbatim}
+\end{amzcode}
+\amznote{Three lines come back: report, documentation and study\_guide, each with its error count and page count. The
+report is 19 pages and every line says errors=0.}
+
+\amzsub{5 \;\textperiodcentered\; Done means}
+\amzcheck{\cn{sh docs/build.sh} prints errors=0 for all three documents, and 19 pages for the report.}
+\amzcheck{The eight sections are all present, in the order the brief uses.}
+\amzcheck{Every table is a \cn{docs/tables} file placed with \cn{\textbackslash amztab}: no number is typed in the prose.}
+\amzcheck{Six sources are cited and each one is discussed in the text, with a URL or a DOI in the list.}
+\amzcheck{Appendix A answers every row of the marking scheme.}
+\amzcheck{Alpha-beta appears once for each heuristic, in Tables 2 and 3, as the scheme asks.}
+\amzcheck{No page has a caption separated from its table or its figure.}
+
+\amzsub{6 \;\textperiodcentered\; What you hand on}
+\amzrowiii{%
+\amzcard{WHAT}{report.pdf and its sources}{%
+The PDF, the four parts, and the list of claims that need the code behind them.}{0pt} &
+\amzcard{TO WHOM}{Role 7}{%
+The manual and the study guide are written from the report, so they cannot start before it exists.}{0pt} &
+\amzcard{IN WHAT FORM}{Pushed}{%
+The PDF and \cn{docs/src} on main, plus one paragraph saying what changed, if anything did.}{0pt} \\
+}
+
+\amzsub{7 \;\textperiodcentered\; In the viva}
+\amzbox{``The report follows the brief's own order, and Appendix A maps each row of the marking scheme to the section that
+answers it.''
+\par\vspace{3pt}
+``Every number in it comes from the CSVs under \cn{experiments/results}. The tables are generated, not typed.''
+\par\vspace{3pt}
+``Section 5 is the part to be able to draw on a whiteboard: generate the moves, order them, search them, score the
+leaves.''}
+
+\amzsub{8 \;\textperiodcentered\; Effort and risk}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\amzstat{15}{hours, roughly} &
+{\footnotesize\color{ink}\textbf{The three ways this goes wrong.} \textbf{A number typed by hand:} it drifts from the CSV
+the moment an experiment is re-run. \textbf{One combined table for both heuristics:} the scheme asks for alpha-beta once
+per heuristic, and a single table does not satisfy it. \textbf{Text describing an older version of the code:} the easiest
+way to lose marks in the viva, and the hardest to notice.} \\
+\end{tabularx}
+
+\clearpage
+
+% =========================================================== role 7
+\amzrole{7}{DOCS, VIVA AND PACKAGING}{You own everything around the report: the plain-language manual, the revision notes, the cover sheet, the repository and the rehearsal.}
+
+\amzsummarypage
+{You own everything around the report: the plain-language manual, the revision notes, the cover sheet, the repository and
+the rehearsal.}
+{\cn{documentation.pdf} (5 pages), \cn{study_guide.pdf} (5 pages), the cover sheet, \cn{README.md}, and
+\cn{docs/viva_prep.md}, the twelve questions the marker is likely to ask with the team's answers.}
+{\cn{report.pdf} from role 6, and the running program from role 5 so the manual can describe what is actually on screen.}
+{The submission to the marker: one folder, the four PDFs, the code, and the repository link.}
+{The report's numbers and the code. You quote them; if one is wrong you send it back to role 6 or role 4, you never
+correct it yourself.}
+{No placeholder is left on the cover sheet, both documents rebuild from source with one command, and each of the seven
+can answer the five questions in the study guide without opening the report.}
+{13}{Day four}
+
+\clearpage
+
+
+\amzsub{1 \;\textperiodcentered\; What you receive}
+From Role 5, how the program is started and what the screen shows. From Role 6, the report and the numbers behind it.
+
+\begin{amzcode}
+\begin{verbatim}
+docs/src/documentation.tex   # seven sections, the user manual
+docs/src/study_guide.tex     # seven sections, the revision notes
+docs/cover_sheet.docx        # the course cover sheet
+README.md                    # the landing page of the repository
+docs/build.sh                # builds all three PDFs
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{2 \;\textperiodcentered\; What you build}
+
+\amzrow{%
+\amzcard{DOCUMENTATION.TEX}{The manual}{%
+Seven sections: what the program does, how to start it, the screen, how it chooses a move, the scoring rules, the files,
+and what to do when something goes wrong.}{0pt} &
+\amzcard{STUDY\_GUIDE.TEX}{The revision notes}{%
+Seven sections: the thirty-second summary, the rules to state, the five things the marker asks, the numbers to remember,
+nine viva questions with short answers, four live changes and where in the code, and one honest paragraph of
+self-criticism.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{COVER\_SHEET.DOCX}{The cover}{%
+The course form. Every placeholder, the names, the IDs, the level, the section and the discussion date, is filled in
+before submission, and none is left as a placeholder.}{0pt} &
+\amzcard{README.MD}{The landing page}{%
+What the project is, the four commands, the file table, the three settings, and where the report and the other two
+documents are.}{0pt} \\
+}
+
+\vspace{3pt}
+\amzrow{%
+\amzcard{THE REPOSITORY}{One obvious place for everything}{%
+\cn{amazons/}, \cn{experiments/}, \cn{tests/}, \cn{figures/}, \cn{docs/} with the three PDFs, the cover sheet, the sources and
+the tables, and \cn{README.md} at the top.}{0pt} &
+\amzcard{THE REHEARSAL}{Out loud, not on paper}{%
+The nine questions from the study guide, then the four live changes with an editor open. Reading them silently is not a
+rehearsal.}{0pt} \\
+}
+
+\amzsub{3 \;\textperiodcentered\; Build it in this order}
+\begin{amzlist}
+\item The README: it is the first thing a marker opens.
+\item \cn{documentation.tex}, written from the code as it stands.
+\item \cn{study_guide.tex}, from the report's numbers and its discussion section.
+\item The cover sheet: fill every placeholder, then read it as the marker will.
+\item Rehearse the nine questions out loud, then the four live changes with the editor open.
+\item Final pass: rebuild all three PDFs and check the repository has no stray files.
+\end{amzlist}
+
+\amzsub{4 \;\textperiodcentered\; Test it without the others}
+\begin{amzcode}
+\begin{verbatim}
+sh docs/build.sh
+python3 -m unittest discover -s tests
+\end{verbatim}
+\end{amzcode}
+\amznote{Three lines from the build, all errors=0, and \cn{Ran 9 tests} followed by \cn{OK}. Nothing else in the
+repository should be out of date after that.}
+
+\amzsub{5 \;\textperiodcentered\; Done means}
+\amzcheck{\cn{documentation.pdf} and \cn{study_guide.pdf} build with errors=0, five pages each, in the report's design.}
+\amzcheck{The cover sheet has every placeholder replaced with a real value.}
+\amzcheck{The README lists every file and the four commands, and every command works from a clean clone.}
+\amzcheck{The nine viva questions can be answered out loud without notes.}
+\amzcheck{The four live-change items point at the real function names.}
+\amzcheck{The repository holds the three PDFs, the cover sheet, the sources and the tables, and nothing stale.}
+\amzcheck{The submission is named the way the course asks, and the repository is private before the link is shared.}
+
+\amzsub{6 \;\textperiodcentered\; What you hand on}
+\amzrowiii{%
+\amzcard{WHAT}{Three PDFs and a cover}{%
+\cn{report.pdf}, \cn{documentation.pdf}, \cn{study_guide.pdf}, the cover sheet, and the repository link.}{0pt} &
+\amzcard{TO WHOM}{The marker}{%
+And to the rest of the team, who need to read the study guide before the viva.}{0pt} &
+\amzcard{IN WHAT FORM}{The repository}{%
+The link, with the PDFs in \cn{docs/} and the cover sheet beside them.}{0pt} \\
+}
+
+\amzsub{7 \;\textperiodcentered\; In the viva}
+\amzbox{``The manual says how to run it; the study guide is what I revised from, and its numbers are the report's numbers,
+from the same CSVs.''
+\par\vspace{3pt}
+``If you want to change something live, I can tell you which function it is in and what it will do to the numbers.''
+\par\vspace{3pt}
+``Everything in the repository is either the code, the measurements, or a document written from them.''}
+
+\amzsub{8 \;\textperiodcentered\; Effort and risk}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\amzstat{13}{hours, roughly} &
+{\footnotesize\color{ink}\textbf{The three ways this goes wrong.} \textbf{Documentation that describes a renamed
+function:} worse than none, so write it after the code is frozen. \textbf{A leftover placeholder on the cover sheet:} it
+is the first thing a marker sees. \textbf{A study guide that promises more than the report delivers:} it invites the one
+question the team cannot answer.} \\
+\end{tabularx}
+
+\end{document}

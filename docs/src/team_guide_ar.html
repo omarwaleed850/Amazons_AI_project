@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل البناء — سبعة أشخاص، لاعب واحد</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 14mm 15mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin:0; font-family:"Noto Naskh Arabic", serif; font-size:10.8pt; line-height:1.72; color:#1b2a41; }
+h1,h2,h3,.band,.kicker,.label,.lead,.sub,.stat .n,.th,.risk b { font-family:"Noto Sans Arabic","Carlito",sans-serif; }
+p { margin:0 0 7px; }
+code { font-family:"DejaVu Sans Mono", monospace; font-size:8.6pt; direction:ltr; unicode-bidi:isolate; }
+pre { break-inside:avoid; background:#f4ecde; padding:9px 12px; margin:8px 0 6px; direction:ltr; text-align:left;
+      font-family:"DejaVu Sans Mono", monospace; font-size:8.1pt; line-height:1.45;
+      white-space:pre-wrap; border-radius:2px; }
+.band { background:#1b2a41; color:#fff; padding:13px 16px 14px; margin:0 0 14px; border-radius:2px; }
+.band .kicker { color:#f4ecde; font-size:8pt; font-weight:700; letter-spacing:.04em; margin-bottom:5px; }
+.band h1 { font-size:21pt; margin:0 0 6px; line-height:1.35; }
+.band h2 { font-size:17pt; margin:0 0 5px; line-height:1.4; }
+.band .sum { color:#f4ecde; font-size:10.5pt; line-height:1.7; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 0 6px; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin:0 0 6px; }
+.grid4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:7px; margin:0 0 10px; }
+.card { background:#f4ecde; padding:8px 10px 9px; border-radius:2px; break-inside:avoid; }
+.card .label { color:#a6622a; font-size:7.6pt; font-weight:700; letter-spacing:.02em; display:block; margin-bottom:2px; }
+.card .lead { color:#1b2a41; font-weight:700; font-size:10.2pt; display:block; margin-bottom:3px; line-height:1.5; }
+.card p { margin:0; font-size:9.6pt; line-height:1.62; }
+.sub { margin:11px 0 5px; padding-top:6px; border-top:1px solid #d6c5a8; font-weight:700; font-size:10.4pt; }
+.sub .num { color:#a6622a; }
+.note { font-size:9pt; color:#5f5f5f; line-height:1.7; margin:2px 0 0; }
+.stat { background:#f4ecde; text-align:center; padding:9px 4px; border-radius:2px; }
+.stat .n { font-size:19pt; font-weight:700; line-height:1.2; }
+.stat .cap { font-size:8.4pt; color:#5f5f5f; }
+ol.steps { margin:4px 0 8px; padding-inline-start:22px; direction:rtl; text-align:right; }
+ol.steps li { margin-bottom:4px; font-size:10pt; line-height:1.68; break-inside:avoid; }
+.check { break-inside:avoid; display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; }
+.check .box { flex:0 0 auto; width:10px; height:10px; border:1.3px solid #a6622a; margin-top:7px; }
+.check p { margin:0; font-size:10pt; line-height:1.62; }
+.viva { break-inside:avoid; background:#f4ecde; padding:10px 14px; margin:6px 0; border-radius:2px; }
+.viva p { margin:0 0 6px; font-size:10pt; line-height:1.7; }
+.viva p:last-child { margin-bottom:0; }
+.risk { display:grid; grid-template-columns:3.6cm 1fr; gap:10px; align-items:start; margin:6px 0 0; }
+.risk .text { font-size:9.5pt; line-height:1.66; }
+.chapter { break-before: page; }
+table.roles { width:100%; border-collapse:collapse; margin:8px 0 12px; font-size:9.6pt; }
+table.roles th { background:#1b2a41; color:#fff; text-align:right; padding:6px 8px; font-weight:700; font-size:9pt; }
+table.roles td { padding:4px 8px; border-bottom:1px solid #cbc4b8; }
+table.roles tr:nth-child(even) td { background:#f4ecde; }
+table.roles td.c { font-family:"DejaVu Sans Mono", monospace; font-size:8.2pt; direction:ltr; text-align:left; }
+.split { border:0; margin:10px 0 0; }
+.split .row { display:flex; margin-bottom:6px; align-items:stretch; }
+.split .num { flex:0 0 8mm; margin-inline-end:8px; }
+.split .num { background:#a6622a; color:#fff; font-family:"Noto Sans Arabic",sans-serif; font-weight:700;
+             font-size:16pt; display:flex; align-items:center; justify-content:center; border-radius:2px; }
+.split .body { background:#f4ecde; padding:7px 10px 8px; border-radius:2px; }
+.split .name { font-family:"Noto Sans Arabic",sans-serif; font-weight:700; font-size:11.5pt; }
+.split .mod { font-family:"DejaVu Sans Mono",monospace; font-size:7.6pt; color:#5f5f5f; direction:ltr; float:left; }
+.split .own { font-size:9.4pt; line-height:1.65; margin-top:1px; }
+.split .flow { font-size:8.6pt; color:#5f5f5f; margin-top:3px; }
+.split .flow b { color:#a6622a; font-family:"Noto Sans Arabic",sans-serif; font-size:7.6pt; }
+.split .flow i { font-style:normal; color:#1b2a41; }
+figure { margin:0; }
+figcaption { font-size:9pt; color:#5f5f5f; margin-top:6px; line-height:1.7; }
+
+.summary { break-after: page; }
+.sent { background:#f4ecde; padding:12px 16px 13px; margin:0 0 8px; border-radius:2px; }
+.sent .label { color:#a6622a; font-size:7.6pt; font-weight:700; display:block; margin-bottom:4px; font-family:"Noto Sans Arabic",sans-serif; }
+.sent p { margin:0; font-size:12.2pt; font-weight:700; line-height:1.68; }
+.wide { margin:0 0 8px; }
+</style>
+</head>
+<body>
+
+<!-- ======================================================= cover -->
+<div class="band">
+  <div class="kicker">AI310 &amp; CS361 &nbsp;·&nbsp; PROJECT 7 &nbsp;·&nbsp; دليل البناء</div>
+  <h1>سبعة أشخاص، لاعب واحد</h1>
+  <div class="sum">دليل بناء لكل واحد في الفريق</div>
+</div>
+
+<div class="split">
+  <div class="row"><div class="num">1</div><div class="body">
+    <div class="mod">amazons/board.py</div>
+    <div class="name">القواعد والـ board</div>
+    <div class="own">الـ board، توليد الحركات، make و unmake، والـ win test.</div>
+    <div class="flow"><b>بياخد من:</b> <i>مفيش</i> &nbsp;·&nbsp; <b>بيسلّم:</b> <i>الـ engine لـ 2 و 3</i></div>
+  </div></div>
+  <div class="row"><div class="num">2</div><div class="body">
+    <div class="mod">amazons/search.py</div>
+    <div class="name">الـ search</div>
+    <div class="own">Negamax minimax، alpha-beta، أربع طرق ترتيب للحركات، iterative deepening.</div>
+    <div class="flow"><b>بياخد من:</b> <i>1</i> &nbsp;·&nbsp; <b>بيسلّم:</b> <i>الـ search لـ 4 و 5</i></div>
+  </div></div>
+  <div class="row"><div class="num">3</div><div class="body">
+    <div class="mod">amazons/heuristics.py</div>
+    <div class="name">الـ heuristics</div>
+    <div class="own">H1 territory بالـ BFS، H2 mobility، H3 الاتنين مع بعض.</div>
+    <div class="flow"><b>بياخد من:</b> <i>1</i> &nbsp;·&nbsp; <b>بيسلّم:</b> <i>الـ scoring لـ 4 و 5</i></div>
+  </div></div>
+  <div class="row"><div class="num">4</div><div class="body">
+    <div class="mod">experiments/</div>
+    <div class="name">التجارب والرسومات</div>
+    <div class="own">سبع وضعيات ثابتة، أربع suites، الجداول والـ plots.</div>
+    <div class="flow"><b>بياخد من:</b> <i>2 و 3</i> &nbsp;·&nbsp; <b>بيسلّم:</b> <i>الأرقام لـ 6</i></div>
+  </div></div>
+  <div class="row"><div class="num">5</div><div class="body">
+    <div class="mod">gui.py, play.py</div>
+    <div class="name">الواجهة (GUI)</div>
+    <div class="own">الـ board في المتصفح، لوحة الإحصائيات، واللعب في التيرمنال.</div>
+    <div class="flow"><b>بياخد من:</b> <i>2 و 3</i> &nbsp;·&nbsp; <b>بيسلّم:</b> <i>الـ demo لـ 6 و 7</i></div>
+  </div></div>
+  <div class="row"><div class="num">6</div><div class="body">
+    <div class="mod">report.pdf</div>
+    <div class="name">التقرير والـ literature</div>
+    <div class="own">تمانية أقسام، ستة مصادر، وملحقين.</div>
+    <div class="flow"><b>بياخد من:</b> <i>4 و 5</i> &nbsp;·&nbsp; <b>بيسلّم:</b> <i>التقرير لـ 7</i></div>
+  </div></div>
+  <div class="row"><div class="num">7</div><div class="body">
+    <div class="mod">docs/, README</div>
+    <div class="name">الدوكيومنتيشن والتغليف</div>
+    <div class="own">الدليل، مذكرات المراجعة، الـ cover sheet، والـ README.</div>
+    <div class="flow"><b>بياخد من:</b> <i>5 و 6</i> &nbsp;·&nbsp; <b>بيسلّم:</b> <i>الشغل النهائي للمصحّح</i></div>
+  </div></div>
+</div>
+
+<figure style="margin-top:10px">
+  <figcaption>السبع أدوار بالترتيب اللي فعلاً يقدروا يشتغلوا بيه. كل كارت بيقول صاحبه ماسك إيه، وإيه اللي لازم يخلص
+  قبله، وبيسلّم إيه. الترتيب من فوق لتحت، و Role 2 مع 3 بيشتغلوا في نفس الوقت، وكذلك 4 مع 5.</figcaption>
+</figure>
+
+<div class="card" style="margin-top:12px">
+  <p><b>مستند واحد، سبع فصول.</b> اقرا فصلك انت وابدأ: الفصل بيقول لك بتكتب أنهي ملفات، وبتستلم أنهي functions
+  بالتوقيع بتاعها بالظبط، والترتيب اللي تبني بيه، وإزاي تختبر الجزء بتاعك لوحده، وإيه معنى «خلصت»، وبتسلّم إيه.
+  الفصول الستة التانية موجودة عشان تعرف إيه اللي جاي لك وإمتى.</p>
+</div>
+
+<!-- ======================================================= overview -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7</div>
+  <h2>السبعة بيمسكوا إيد بعض إزاي</h2>
+  <div class="sum">ترتيب واحد للاعتماد، وفريقين بيشتغلوا في نفس الوقت.</div>
+</div>
+
+<table class="roles">
+  <tr><th>الدور</th><th>ماسك إيه</th><th>محتاج قبله</th><th>بيسلّم لمين</th></tr>
+  <tr><td>1 القواعد والـ board</td><td class="c">amazons/board.py</td><td>مفيش</td><td>الـ engine لـ 2 و 3</td></tr>
+  <tr><td>2 الـ search</td><td class="c">amazons/search.py</td><td>Role 1</td><td>الـ search لـ 4 و 5</td></tr>
+  <tr><td>3 الـ heuristics</td><td class="c">heuristics.py, memo</td><td>Role 1</td><td>الـ scoring لـ 4 و 5</td></tr>
+  <tr><td>4 التجارب والرسومات</td><td class="c">experiments/</td><td>Roles 2، 3</td><td>الأرقام لـ 6</td></tr>
+  <tr><td>5 الواجهة</td><td class="c">gui.py, play.py, screens</td><td>Roles 2، 3</td><td>الـ demo لـ 6 و 7</td></tr>
+  <tr><td>6 التقرير والـ literature</td><td class="c">report.pdf</td><td>Roles 4، 5</td><td>التقرير لـ 7</td></tr>
+  <tr><td>7 الدوكيومنتيشن والتغليف</td><td class="c">documentation.pdf, study_guide.pdf, cover</td><td>Roles 5، 6</td><td>الشغل النهائي للمصحّح</td></tr>
+</table>
+
+<div class="grid4">
+  <div class="stat"><div class="n">7</div><div class="cap">أدوار</div></div>
+  <div class="stat"><div class="n">8</div><div class="cap">أقسام في التقرير</div></div>
+  <div class="stat"><div class="n">6</div><div class="cap">مصادر</div></div>
+  <div class="stat"><div class="n">2176</div><div class="cap">حركة قانونية في البداية</div></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <span class="label">مين بيشتغل مع مين</span>
+    <span class="lead">اتنين، وبعدين اتنين</span>
+    <p>Role 2 و 3 محتاجين Role 1 بس، فبيبدأوا في نفس اليوم. Role 4 و 5 محتاجين 2 و 3، فبيبدأوا مع بعض أول ما
+    الـ search والـ scoring يخلصوا. مفيش تعارض تاني: 6 مستني 4 و 5، و 7 مستني 5 و 6.</p>
+  </div>
+  <div class="card">
+    <span class="label">قاعدة واحدة تخلي الشغل متوازي</span>
+    <span class="lead">محدش بيعدّل ملف حد</span>
+    <p>لو توقيع function لازم يتغيّر، صاحبه هو اللي بيغيّره وبيقول في نفس الرسالة، لأن خمسة تانيين بيبرمجوا عليه.
+    الـ contracts اللي في القسم الجاي هي الكود اللي في الـ repository دلوقتي، مش اقتراح.</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <span class="label">لو الفريق أقل من سبعة</span>
+    <span class="lead">نفس الترتيب</span>
+    <p>أربعة أشخاص: 1+2+3، وبعدين 4+5، وبعدين 6، وبعدين 7. شخصين: الـ engine (1–3) وكل حاجة تانية (4–7)، بنفس
+    الترتيب. شخص واحد: الترتيب ده هو ترتيب البناء، لأن كل خطوة هي اللي بتتختبر اللي بعدها.</p>
+  </div>
+  <div class="card">
+    <span class="label">لو الفريق أكبر من سبعة</span>
+    <span class="lead">قسّم الأوراق</span>
+    <p>Role 2 و 3 أسهل حاجة تتوسّع: اتنين search، أو واحد لكل heuristic. و 4 و 6 كمان بيتقسّموا بسهولة: التجارب
+    لوحدها والجداول لوحدها، والأقسام كل واحد لوحده.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-top:9px">
+  <p><b>إزاي تستخدم فصلك.</b> الأقسام من 1 لـ 8 مرتبة بالترتيب اللي انت محتاجه. القسم 1 هو لستة اللي بتستلمه
+  بالظبط، منقولة من الكود، فمش هتخمّن interface حد تاني. القسم 4 بيقول لك إزاي تختبر جزءك ومفيش حاجة تانية خلصت.
+  القسم 5 هو الـ checklist اللي تعلّم عليه قبل ما تقول خلصت. القسم 8 تقدير صريح للمجهود وتلات حاجات بتخلي الشغل يبوظ.</p>
+</div>
+
+<p class="note">تقديرات السبع أدوار في الدليل ده بتجمع حوالي 102 ساعة، وهو نفس المشروع اللي موجود في الـ repository.
+دي تقديرات مش قياسات: الأرقام الوحيدة اللي متقاسة هي اللي في الـ checklists، وجاية من ملفات الـ CSV اللي
+التجارب بتكتبها.</p>
+</div>
+
+<!-- ======================================================= the contract -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7</div>
+  <h2>الـ contract اللي كلنا بنبرمج عليه</h2>
+  <div class="sum">الأسماء والـ arguments بالظبط، منقولة من الموديولات.</div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <span class="label">الحركة كلها رقم واحد</span>
+    <span class="lead">frm*10000 + to*100 + arrow</span>
+    <p>الـ 100 مربع بيدخلوا في رقمين عشريين لكل واحد، فالحركة كلها <code>int</code> واحد: الـ search يقدر
+    يرتّبها، يقارنها، يخزّنها في list ويكتبها في CSV من غير class. و<code>decode_move(move)</code> بيرجّعلك
+    التلات مربعات تاني.</p>
+  </div>
+  <div class="card">
+    <span class="label">إيه اللي مجمّد وإيه اللي مش مجمّد</span>
+    <span class="lead">الأسماء آه، الأجسام لأ</span>
+    <p>الأسماء وترتيب الـ arguments مجمّدة: سبعة أشخاص مينفعش يبرمجوا على حاجة بتتحرك. إنما اللي جوه الـ function
+    مش مجمّد: صاحبها يقدر يعيد كتابة الجسم بشرط إن الـ contract والأرقام المقاسة تفضل زي ما هي.</p>
+  </div>
+</div>
+
+<pre># amazons/board.py  --  the rules, and the only thing everyone else imports
+EMPTY, WHITE, BLACK, ARROW = 0, 1, 2, 3
+N = 10   SIZE = 100
+RAYS[sq]              # 8 tuples of squares, one per queen direction
+BETWEEN[a][b]         # squares strictly between a and b on a queen line
+
+square_name(sq) -&gt; 'd4'          parse_square('d4') -&gt; 63
+encode_move(frm, to, arrow) -&gt; int
+decode_move(move) -&gt; (frm, to, arrow)
+move_name(move) -&gt; 'd1-d4/f5'
+
+Board.initial()   Board.from_text(text)   board.to_text()   board.copy()
+board.cells           # bytearray(100): 0 empty, 1 white, 2 black, 3 arrow
+board.to_move         # WHITE or BLACK
+board.amazons         # {WHITE: [sq, ...], BLACK: [sq, ...]}
+board.ply             # plies played
+board.legal_moves()   -&gt; list of encoded moves        # 2176 at the start
+board.has_moves()     -&gt; bool
+board.make(move) / board.unmake(move)    # in place, exact inverses
+board.moves_from(frm)          # destinations for the GUI
+board.arrows_from(frm, to)     # arrow squares for the GUI</pre>
+
+<pre># amazons/heuristics.py  --  every score is from the point of view of 'player'
+reachable_map(cells, amazons) -&gt; (count, seen)
+reachable_weighted(cells, amazons, decay=0.85) -&gt; float
+mobility(cells, amazons) -&gt; int
+h_territory(cells, amazons, player) -&gt; int     # H1, territory by BFS
+h_mobility(cells, amazons, player) -&gt; int      # H2, mobility
+h_hybrid(cells, amazons, player) -&gt; int        # H3, the two added
+EVALUATORS = {'territory': ..., 'mobility': ..., 'hybrid': ...}
+evaluate(cells, amazons, player, name) -&gt; int  # name None or 'none' scores 0</pre>
+
+<pre># amazons/search.py  --  minimax, alpha-beta, move ordering
+INF = 10**9   MATE = 10**6   CENTER[sq]     # 0 at a corner, 9 in the middle
+
+Searcher(depth=2, heuristic='territory', ordering='static',
+         pruning=True, time_limit=None, order_min_depth=2)
+searcher.search(board) -&gt; SearchResult
+
+SearchResult fields, in CSV order:
+    best_move   score      nodes     cutoffs   evaluations
+    time        depth      completed_depth     heuristic
+    ordering    pruning    branching
+SearchResult.as_dict() -&gt; the twelve fields as a dict
+
+ordering: 'none' | 'static' | 'restrict' | 'history'
+pruning=True -&gt; alpha-beta        pruning=False -&gt; plain minimax</pre>
+
+<pre># amazons/agent.py  --  a player is a searcher with the settings attached
+Agent(heuristic='territory', depth=2, time_limit=None,
+      ordering='restrict', pruning=True, name=None)
+agent.choose(board) -&gt; SearchResult</pre>
+
+<p class="note">كل اللي فوق ده الكود عند commit 3ed7208. لو فصلك محتاج function مش موجودة في الصفحة دي، يعني لسه
+مش موجودة، وانت اللي هتضيفها.</p>
+
+<div class="sub"><span class="num">لو اللي بتستناه اتأخر</span></div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">واقف على توقيع</span>
+    <span class="lead">اكتب النداء، مش الملف</span>
+    <p>متخترعش function حد تاني. اكتب النداء اللي متوقعه، وحط وراه stub من سطر واحد، وكمّل شغل. الـ stub
+    بيترمي أول ما الملف الحقيقي ينزل.</p>
+  </div>
+  <div class="card">
+    <span class="label">واقف على رقم</span>
+    <span class="lead">خد رقم التقرير، وبعدين شغّل تاني</span>
+    <p>اقتبس الرقم اللي في التقرير وعلّم عليه في ملاحظاتك. لما الجداول تتبني تاني، التقرير والجداول بيتحركوا
+    مع بعض؛ عمرهم ما يتحركوا لوحدهم.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">واقف على قرار</span>
+    <span class="lead">يوم، وبعدين اقرر</span>
+    <p>حدّد مدة. اتنين بيتخانقوا أسبوع بيكلّف أكتر من الإجابة الغلط، لو اتختارت مرة واتكتبت في مكان الكل شايفه.</p>
+  </div>
+  <div class="card">
+    <span class="label">واقف على شخص</span>
+    <span class="lead">اسأل في الجروب</span>
+    <p>اسأل في جروب الفريق، مش في رسالة خاصة، عشان الإجابة تتكتب مرة والخمسة التانيين يقرأوها.</p>
+  </div>
+</div>
+
+<div class="sub"><span class="num">الكود فين</span></div>
+<table class="roles">
+  <tr><th>الملف</th><th>صاحبه</th><th>مين بيستورده</th><th>سطور</th></tr>
+  <tr><td class="c">amazons/board.py</td><td>Role 1</td><td>Roles 2، 3، 4، 5</td><td>256</td></tr>
+  <tr><td class="c">amazons/heuristics.py</td><td>Role 3</td><td>Roles 2، 4</td><td>109</td></tr>
+  <tr><td class="c">amazons/search.py</td><td>Role 2</td><td>Roles 4، 5</td><td>189</td></tr>
+  <tr><td class="c">amazons/agent.py</td><td>Role 2</td><td>Role 5</td><td>26</td></tr>
+  <tr><td class="c">amazons/gui.py</td><td>Role 5</td><td>—</td><td>426</td></tr>
+  <tr><td class="c">amazons/play.py</td><td>Role 5</td><td>—</td><td>113</td></tr>
+  <tr><td class="c">experiments/ (7 files)</td><td>Role 4</td><td>—</td><td>840</td></tr>
+  <tr><td class="c">tests/test_rules.py</td><td>Roles 1–3</td><td>—</td><td>80</td></tr>
+</table>
+<p class="note">2,052 سطر في الإجمالي، ومعاهم <code>amazons/__init__.py</code> (13 سطر). متقاس بـ
+<code>wc -l</code> على الـ repository، مش تقدير.</p>
+</div>
+
+<!-- ======================================================= role 1 -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7 &nbsp;|&nbsp; ROLE 1</div>
+  <h2>القواعد والـ board</h2>
+  <div class="sum">انت ماسك القواعد: الوضعية (state) إيه، والحركة الواحدة إيه، وإزاي البرنامج يطلّع كل الحركات
+  القانونية بسرعة.</div>
+</div>
+
+<div class="summary">
+  <div class="sent"><span class="label">الدور في جملة واحدة</span><p>انت ماسك القواعد: الوضعية (state) إيه، والحركة الواحدة إيه، وإزاي البرنامج يطلّع كل الحركات القانونية بسرعة.</p></div>
+  <div class="grid2">
+  <div class="card"><span class="label">انت ماسك إيه</span><span class="lead">ملفاتك، ومفيش غيرها</span><p><code>amazons/board.py</code> (256 سطر) و<code>tests/test_rules.py</code> (80 سطر). class واحد، وتسع دوال، وجدولين بيتبنوا وقت الـ import.</p></div>
+  <div class="card"><span class="label">محتاج إيه الأول</span><span class="lead">حد تاني يخلّصه</span><p>مفيش. انت الأول: Role 2 و 3 و 4 و 5 كلهم مستنيين الملف ده، فانت أطول طريق في الشغل.</p></div>
+  </div>
+  <div class="grid2">
+  <div class="card"><span class="label">بتسلّم إيه</span><span class="lead">ولمين</span><p><code>board.py</code> مجمّد لـ Role 2 و 3 يوم ما يبقى أخضر، و4 و 5 بياخدوه عن طريقهم. رسالة واحدة: الملف مجمّد، والحركة <code>frm*10000 + to*100 + arrow</code>.</p></div>
+  <div class="card"><span class="label">مش بتلمس إيه</span><span class="lead">مش بتاعك، ومش بتعدّله</span><p><code>amazons/heuristics.py</code> و<code>amazons/search.py</code> و<code>amazons/gui.py</code> و<code>experiments/</code>. لو توقيع لازم يتغيّر، انت اللي بتغيّره وبتقول للخمسة اللي بيستوردوا منك في نفس الرسالة.</p></div>
+  </div>
+  <div class="card wide"><span class="label">تكون خلصت لما</span><span class="lead">سطر واحد هنا، والشيك ليست الكاملة في القسم 5</span><p><code>len(Board.initial().legal_moves())</code> بـ 2176 بالظبط، والمشوار الواحد بياخد حوالي 0.3 مللي ثانية، و<code>make</code> وبعده <code>unmake</code> بيرجّعوا الـ board زي ما كان في أول 50 حركة.</p></div>
+  <div class="grid2">
+    <div class="stat"><div class="n">14</div><div class="cap">ساعة، تقريبًا</div></div>
+    <div class="stat"><div class="n">أول يوم</div><div class="cap">بتبدأ</div></div>
+  </div>
+  <p class="note">الصفحة دي هي التسليم: مكتوبة عشان تتقري لوحدها، وتتطبع لوحدها. الأقسام من 1 لـ 8 اللي بعدها هي
+  التفاصيل اللي وراها، بالترتيب اللي انت محتاجه.</p>
+</div>
+
+<div class="sub"><span class="num">1</span> إيه اللي بتستلمه</div>
+<p>مفيش خالص. انت الأول. اللي مينفعش تغيّره هو الترميز اللي تحت، لأن خمسة هيكون عندهم في الكود قبل ما تخلص.</p>
+<pre>a move = frm * 10000 + to * 100 + arrow       # one int, decoded with divmod
+the board is cells[sq] with sq = row*10 + col, row 0 at the top (rank 10)</pre>
+
+<div class="sub"><span class="num">2</span> إيه اللي بتبنيه</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">BOARD.PY</span>
+    <span class="lead">الوضعية</span>
+    <p><code>class Board</code> شايل <code>cells</code> (bytearray فيه 100)، و<code>to_move</code>،
+    و<code>amazons</code> (أربع مربعات لكل لاعب)، و<code>ply</code>. و<code>Board.initial()</code> بيحط
+    التمانية amazons على المربعات القياسية.</p>
+  </div>
+  <div class="card">
+    <span class="label">BOARD.PY</span>
+    <span class="lead">الجدولين</span>
+    <p><code>_build_rays()</code> بيبني <code>RAYS</code>: لكل مربع، تمانية خطوط queen طالعين منه.
+    و<code>_build_between()</code> بيبني <code>BETWEEN</code> اللي ترتيب الحركات بيستخدمه. الاتنين بيتبنوا مرة
+    واحدة وقت الـ import.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">BOARD.PY</span>
+    <span class="lead">توليد الحركات</span>
+    <p><code>legal_moves()</code> بيرجّع كل حركة قانونية كـ int واحد. و<code>has_moves()</code> بيقف عند أول
+    حركة، وده اللي الـ search بيستخدمه عشان يعرف إن اللاعب خسر. و<code>moves_from()</code>
+    و<code>arrows_from()</code> هما النصين اللي الـ GUI محتاجهم للكليكات.</p>
+  </div>
+  <div class="card">
+    <span class="label">BOARD.PY</span>
+    <span class="lead">make و unmake</span>
+    <p><code>make(move)</code> بيطبّق الحركة في مكانها، و<code>unmake(move)</code> هو العكس بالظبط. الـ search
+    بينده عليهم ملايين المرات، فالـ board عمره ما بيتنسخ جوه search.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">BOARD.PY</span>
+    <span class="lead">قراءة وكتابة</span>
+    <p><code>square_name</code> و<code>parse_square</code> و<code>move_name</code> بيحوّلوا الحركة لحاجة الناس
+    تقراها. و<code>to_text()</code> و<code>from_text()</code> هما اللي التجارب بتحمّل بيهم الوضعيات السبع الثابتة.</p>
+  </div>
+  <div class="card">
+    <span class="label">TESTS</span>
+    <span class="lead">خمس تستات بـ unittest، ومفيش framework تاني</span>
+    <p>الـ branching factor، وmake/unmake بيرجّع الـ board زي ما كان، والـ arrow بيسدّ المربع، والـ arrow ممكن
+    ينزل على المربع اللي الـ amazon سابته، والـ amazon المحبوس معناه خسارة.</p>
+  </div>
+</div>
+
+<div class="sub"><span class="num">3</span> ابنيه بالترتيب ده</div>
+<ol class="steps">
+  <li>الثوابت: <code>EMPTY</code> و<code>WHITE</code> و<code>BLACK</code> و<code>ARROW</code> و<code>N</code>
+  و<code>SIZE</code> و<code>DIRECTIONS</code>، والـ start tuples.</li>
+  <li><code>_build_rays()</code> و<code>_build_between()</code>. اتأكد إن <code>RAYS[63]</code> فيه تمانية
+  خطوط، وإن مربع في الركن عنده تلاتة.</li>
+  <li>الـ encoding helpers عشان تقدر تقرا أي حركة: <code>move_name(encode_move(d1, d4, f5))</code> لازم
+  يطبع <code>d1-d4/f5</code>.</li>
+  <li><code>Board.__init__</code> و<code>initial()</code> و<code>copy()</code>. اطبع
+  <code>Board.initial().ascii()</code> وقارنه بالـ board المطبوع في التقرير.</li>
+  <li><code>legal_moves()</code>: لكل amazon، امشي على كل خط؛ ولكل مربع فاضي، حرّك القطعة على الـ board وامشي
+  على الخطوط تاني من هناك. تحريك القطعة بدل نسخ الـ board هو اللي بيخليه سريع كفاية.</li>
+  <li><code>make()</code> و<code>unmake()</code> كعكس لبعض بالظبط، وبعدين تست الـ round trip.</li>
+  <li><code>has_moves()</code>: نفس اللوبات بس بترجع من أول حركة قانونية.</li>
+  <li><code>to_text()</code> و<code>from_text()</code>: عشر سطور للـ board وزيهم اللاعب اللي عليه الدور.</li>
+  <li><code>moves_from()</code> و<code>arrows_from()</code>: نفس المشي، بس بيرجّعوا مربعات بدل حركات مشفّرة،
+  للـ GUI.</li>
+</ol>
+
+<div class="sub"><span class="num">4</span> اختبره من غير الباقي</div>
+<pre>python3 -m unittest discover -s tests -v
+python3 -c "import amazons.board as b; print(len(b.Board.initial().legal_moves()))"</pre>
+<p class="note">خمس تستاتك بتطلع ok، والسطر التاني بيطبع 2176. لو طبع أي حاجة تانية يبقى لوب الـ arrow غلط:
+الـ arrow لازم يتضرب من المربع اللي الـ amazon وقف عليه، مش من اللي اتحرك منه.</p>
+
+<div class="sub"><span class="num">5</span> تكون خلصت لما</div>
+<div class="check"><span class="box"></span><p><code>len(Board.initial().legal_moves())</code> بـ 2176 بالظبط.</p></div>
+<div class="check"><span class="box"></span><p><code>make()</code> وبعده <code>unmake()</code> على أول 50 حركة بيرجّعوا الـ cells والـ amazons والـ <code>to_move</code>.</p></div>
+<div class="check"><span class="box"></span><p>الـ arrow بيسدّ مربعه، والـ arrow ممكن ينزل على المربع اللي الـ amazon سابه.</p></div>
+<div class="check"><span class="box"></span><p>الـ amazon المحبوس مفيش له حركة و<code>has_moves()</code> بترجّع False.</p></div>
+<div class="check"><span class="box"></span><p>مشوار <code>legal_moves()</code> واحد على وضعية البداية بياخد حوالي 0.3 مللي ثانية، الرقم اللي التقرير بيقوله.</p></div>
+<div class="check"><span class="box"></span><p>وضعية اتكتبت بـ <code>to_text()</code> بتتقري بـ <code>from_text()</code> زي ما هي بالظبط.</p></div>
+<div class="check"><span class="box"></span><p>خمس تستات القواعد بتعدّي من غير ما تلمس أي موديول تاني.</p></div>
+
+<div class="sub"><span class="num">6</span> بتسلّم إيه</div>
+<div class="grid3">
+  <div class="card"><span class="label">إيه</span><span class="lead">board.py مجمّد</span>
+    <p>الملف والترميز، وتستاته الخمسة خضرا.</p></div>
+  <div class="card"><span class="label">لمين</span><span class="lead">Roles 2، 3، 4، 5</span>
+    <p>الأربعة بيستوردوا <code>Board</code>؛ و 4 كمان محتاج <code>to_text</code>/<code>from_text</code> للوضعيات.</p></div>
+  <div class="card"><span class="label">في أنهي شكل</span><span class="lead">مدفوع على main، ورسالة واحدة</span>
+    <p>الملف على main، ورسالة: board.py مجمّد، والحركة <code>frm*10000 + to*100 + arrow</code>، والـ API زي الدليل.</p></div>
+</div>
+
+<div class="sub"><span class="num">7</span> في الـ viva</div>
+<div class="viva">
+  <p>«الـ state هو 100 مربع، واللاعب اللي عليه الدور، وأربع مربعات لكل لاعب من الاتنين.»</p>
+  <p>«الـ action هو حركتين queen، الـ amazon وبعدين الـ arrow، ومتخزّنة كـ int واحد عشان الـ search يقدر
+  يرتّبها ويقارنها بسرعة.»</p>
+  <p>«وضعية البداية فيها 2176 حركة قانونية، وتوليدهم كلهم بياخد حوالي 0.3 مللي ثانية.»</p>
+</div>
+
+<div class="sub"><span class="num">8</span> المجهود والمخاطر</div>
+<div class="risk">
+  <div class="stat"><div class="n">14</div><div class="cap">ساعة، تقريبًا</div></div>
+  <div class="text"><b>تلات طرق الشغل بتبوظ بيهم.</b> <b>الـ arrow بيتضرب من المربع الغلط:</b> لو مش حرّكت
+  الـ amazon في <code>cells</code> الأول، كل عدّة بتبقى غلط ومفيش حاجة بتبان مكسورة.
+  <b>‏unmake() مش عكس بالظبط:</b> لو نسيت لستة الـ amazons مش بس الـ cells، بتطلع scores معقولة بس غلط.
+  <b>نسخ الـ board عند كل node:</b> أسهل طريقة تبقى صح، وأسرع طريقة تبقى بطيئة جدًا.</div>
+</div>
+</div>
+
+<!-- ======================================================= role 2 -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7 &nbsp;|&nbsp; ROLE 2</div>
+  <h2>الـ search</h2>
+  <div class="sum">انت ماسك الـ search: بتاخد وضعية، تبصّ لقدام، وترجّع الحركة اللي لها أحسن score، بأسرع
+  ما alpha-beta تسمح.</div>
+</div>
+
+<div class="summary">
+  <div class="sent"><span class="label">الدور في جملة واحدة</span><p>انت ماسك الـ search: بتاخد وضعية، وتبصّ قدام، وترجّع الحركة اللي ليها أحسن score، بأسرع ما alpha-beta يسمح.</p></div>
+  <div class="grid2">
+  <div class="card"><span class="label">انت ماسك إيه</span><span class="lead">ملفاتك، ومفيش غيرها</span><p><code>amazons/search.py</code> (189 سطر) و<code>amazons/agent.py</code> (26 سطر): <code>Searcher</code> و<code>SearchResult</code>، وأربع طرق ترتيب للحركات، و<code>Agent</code>.</p></div>
+  <div class="card"><span class="label">محتاج إيه الأول</span><span class="lead">حد تاني يخلّصه</span><p><code>board.py</code> من Role 1: <code>Board</code> و<code>make</code>/<code>unmake</code> و<code>legal_moves</code> و<code>RAYS</code> و<code>BETWEEN</code>. و<code>evaluate()</code> من Role 3، بس تقدر تبدأ بـ <code>'none'</code> وتحطّ الحقيقي يوم ما ينزل.</p></div>
+  </div>
+  <div class="grid2">
+  <div class="card"><span class="label">بتسلّم إيه</span><span class="lead">ولمين</span><p><code>Searcher.search(board) -> SearchResult</code> لـ Role 4 و 5، وعدد الـ nodes اللي بيبقى Table 2.</p></div>
+  <div class="card"><span class="label">مش بتلمس إيه</span><span class="lead">مش بتاعك، ومش بتعدّله</span><p><code>heuristics.py</code>: انت بتنادي <code>evaluate</code> ومش بتكتبه. <code>board.py</code> و<code>gui.py</code> و<code>experiments/</code>.</p></div>
+  </div>
+  <div class="card wide"><span class="label">تكون خلصت لما</span><span class="lead">سطر واحد هنا، والشيك ليست الكاملة في القسم 5</span><p>alpha-beta على depth 2 في وضعية البداية بترجّع أحسن حركة في 8463 node، مقابل 4,309,329 لـ plain minimax، وأربع طرق الترتيب بتطلع 8652 و 8593 و 8463 و 8463.</p></div>
+  <div class="grid2">
+    <div class="stat"><div class="n">15</div><div class="cap">ساعة، تقريبًا</div></div>
+    <div class="stat"><div class="n">أول يوم</div><div class="cap">بتبدأ</div></div>
+  </div>
+  <p class="note">الصفحة دي هي التسليم: مكتوبة عشان تتقري لوحدها، وتتطبع لوحدها. الأقسام من 1 لـ 8 اللي بعدها هي
+  التفاصيل اللي وراها، بالترتيب اللي انت محتاجه.</p>
+</div>
+
+<div class="sub"><span class="num">1</span> إيه اللي بتستلمه</div>
+<p>من Role 1 الـ board. ومن Role 3 function واحدة، تقدر تعملها stub بترجّع 0 في أول يوم عشان ما تتوقفش أبدًا.</p>
+<pre>from amazons.board import Board, BETWEEN, N, SIZE, decode_move
+from amazons import heuristics
+
+board.legal_moves() -&gt; list[int]          # 2176 at the start
+board.make(move) / board.unmake(move)     # in place, exact inverses
+board.has_moves() -&gt; bool                 # the terminal test
+board.cells, board.amazons, board.to_move
+
+heuristics.evaluate(cells, amazons, player, name) -&gt; int    # Role 3</pre>
+
+<div class="sub"><span class="num">2</span> إيه اللي بتبنيه</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">SEARCH.PY</span>
+    <span class="lead">النتيجة</span>
+    <p><code>class SearchResult</code> شايل اتناشر حقل: <code>best_move</code> و<code>score</code>
+    و<code>nodes</code> و<code>cutoffs</code> و<code>evaluations</code> و<code>time</code> و<code>depth</code>
+    و<code>completed_depth</code> و<code>heuristic</code> و<code>ordering</code> و<code>pruning</code>
+    و<code>branching</code>. و<code>as_dict()</code> هو اللي التجارب بتكتبه في الـ CSV.</p>
+  </div>
+  <div class="card">
+    <span class="label">SEARCH.PY</span>
+    <span class="lead">الـ recursion</span>
+    <p><code>Searcher._search(board, depth, alpha, beta, ply)</code> negamax: كل score من ناحية اللاعب اللي عليه
+    الدور، فالأب بينفي (negate) بتاع الابن. عند <code>depth == 0</code> بيختبر <code>has_moves()</code>
+    وبيقيّم الـ leaf بـ <code>heuristics.evaluate</code>.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">SEARCH.PY</span>
+    <span class="lead">الـ root</span>
+    <p><code>_root(board, depth)</code> بيجرّب كل حركة قانونية في الأول، ويحتفظ بأحسنها، ويرجّع
+    <code>(score, move, n_moves)</code>. والقيمة الأخيرة هي الـ branching factor اللي التجارب بتسجّله.</p>
+  </div>
+  <div class="card">
+    <span class="label">SEARCH.PY</span>
+    <span class="lead">الـ pruning</span>
+    <p>مع <code>pruning=True</code> الابن بينده بـ <code>(-beta, -alpha)</code> واللوب بيقطع لما
+    <code>alpha &gt;= beta</code> ويعدّ cutoff. ومع <code>pruning=False</code> بيبعت <code>(-INF, INF)</code>:
+    نفس الكود يبقى plain minimax.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">SEARCH.PY</span>
+    <span class="lead">الترتيب</span>
+    <p><code>_order(board, moves, depth, root=False)</code>. الـ <code>'static'</code> بيرتّب حسب مركزية مربع
+    الوصول ومربع الـ arrow. والـ <code>'restrict'</code> بيزوّد المربعات اللي الـ arrow بيقطعها بين amazons
+    الخصم. والـ <code>'history'</code> بيزوّد جدول بأزواج المربعات اللي عملت cutoffs.</p>
+  </div>
+  <div class="card">
+    <span class="label">SEARCH.PY</span>
+    <span class="lead">الساعة</span>
+    <p><code>search()</code> بيلف على <code>depth</code> من 1 لـ <code>self.depth</code> وبيحتفظ بآخر depth خلص.
+    ومع <code>time_limit</code> الـ deadline بيتشيّك كل 512 node و<code>SearchTimeout</code> بيقفل اللوب من غير
+    ما يضيّع النتيجة اللي قبله.</p>
+  </div>
+</div>
+
+<div class="sub"><span class="num">3</span> ابنيه بالترتيب ده</div>
+<ol class="steps">
+  <li>Plain negamax، بـ <code>pruning=False</code> و<code>ordering='none'</code> و depth 1. محتاج بس يرجّع
+  حركة قانونية.</li>
+  <li>Alpha-beta: نفس اللوب، بتبعت <code>(-beta, -alpha)</code> وتقطع لما <code>alpha &gt;= beta</code>. وعدّ
+  الـ cutoffs.</li>
+  <li>لوب الـ depth مع iterative deepening، واملأ كل حقول <code>SearchResult</code>.</li>
+  <li>الترتيب: <code>'static'</code>، وبعده <code>'restrict'</code>، وبعده <code>'history'</code> بجداوله.</li>
+  <li>الـ time limit: deadline، و<code>SearchTimeout</code>، وتشيّك كل 512 node، واحتفظ بآخر depth خلص.</li>
+  <li>بونص الـ history: <code>depth * depth</code> بيتزاد لزوج المربعات اللي عمل cutoff.</li>
+</ol>
+
+<div class="sub"><span class="num">4</span> اختبره من غير الباقي</div>
+<pre>python3 -m unittest discover -s tests -v
+python3 -m amazons.play --selfplay --plies 4 --quiet</pre>
+<p class="note">تستين الـ search بيطلعوا ok، والأمر التاني بيطبع أربع حركات للـ AI مع عدد الـ nodes والوقت.
+الـ suite كلها بتاخد حوالي 45 ثانية، وتقريبًا كلها في <code>test_alpha_beta_matches_minimax</code>، وهو أهم
+تست فيهم.</p>
+
+<div class="sub"><span class="num">5</span> تكون خلصت لما</div>
+<div class="check"><span class="box"></span><p>نفس الـ score بتاع plain minimax على depth 2 في الوضعية اللي بعد الحركة 100، بـ nodes أقل.</p></div>
+<div class="check"><span class="box"></span><p><code>ab-H1-d1</code> على وضعية البداية: 8463 node في 1.48 ثانية، والحركة <code>g1-g5/g1</code>.</p></div>
+<div class="check"><span class="box"></span><p><code>ab-none-d1</code> على وضعية البداية: 2176 node في 0.39 ثانية.</p></div>
+<div class="check"><span class="box"></span><p>أربع طرق الترتيب بتطلع 8652 و 8593 و 8463 و 8463 node في البداية.</p></div>
+<div class="check"><span class="box"></span><p>ميزانية 5.0 ثانية في البداية بتكمّل depth 2.</p></div>
+<div class="check"><span class="box"></span><p><code>SearchResult.as_dict()</code> فيه الاتناشر مفتاح اللي كاتب الـ CSV مستنيهم بالظبط.</p></div>
+<div class="check"><span class="box"></span><p><code>nodes</code> و<code>cutoffs</code> و<code>evaluations</code> بيتصفّروا في أول كل <code>search()</code>.</p></div>
+
+<div class="sub"><span class="num">6</span> بتسلّم إيه</div>
+<div class="grid3">
+  <div class="card"><span class="label">إيه</span><span class="lead">search.py وأسماء الحقول</span>
+    <p>الملف، واتناشر حقل <code>SearchResult</code> بترتيبهم، وإن <code>'restrict'</code> هو الترتيب الافتراضي.</p></div>
+  <div class="card"><span class="label">لمين</span><span class="lead">Roles 4 و 5</span>
+    <p>Role 4 بيسجّل كل حقل في سطر CSV، و Role 5 بيطبعهم في لوحة الإحصائيات.</p></div>
+  <div class="card"><span class="label">في أنهي شكل</span><span class="lead">مدفوع، وسطر واحد</span>
+    <p><code>Searcher(depth, heuristic, ordering, pruning, time_limit).search(board)</code> بترجّع <code>SearchResult</code>.</p></div>
+</div>
+
+<div class="sub"><span class="num">7</span> في الـ viva</div>
+<div class="viva">
+  <p>«الـ search اسمه negamax: score واحد، من ناحية اللاعب اللي عليه الدور، وبيتنفي عند كل مستوى.»</p>
+  <p>«alpha-beta بترجّع نفس الحركة ونفس الـ score بتوع plain minimax، وبس بتتخطى الفروع اللي مش ممكن تغيّر
+  الإجابة. على depth 2 في وضعية البداية ده 4,309,329 node تبقى 8463، يعني 99.8% من الشجرة، حوالي 500 مرة.»</p>
+  <p>«ترتيب الحركات بيفرق قليل هنا: 8652 node من غيره، و 8463 بيه، لأن مربع الـ arrow أهم من الترتيب اللي
+  بتجرّب بيه.»</p>
+</div>
+
+<div class="sub"><span class="num">8</span> المجهود والمخاطر</div>
+<div class="risk">
+  <div class="stat"><div class="n">15</div><div class="cap">ساعة، تقريبًا</div></div>
+  <div class="text"><b>تلات طرق الشغل بتبوظ بيهم.</b> <b>‏unmake() ناقص في طريق الـ exception:</b> لُف النداء
+  المتكرر في <code>try/finally</code> وإلا الـ board بيتلغبط في صمت. <b>العدّادات مش بتتصفّر بين search و
+  search:</b> كل سطر CSV بعد الأول بيبقى غلط. <b>الـ pruning سايبه شغال في إعداد الـ minimax:</b> جدول الـ
+  pruning ساعتها بيقيس ولا حاجة، وده الرقم اللي التقرير بيتسند عليه أكتر من غيره.</div>
+</div>
+</div>
+
+<!-- ======================================================= role 3 -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7 &nbsp;|&nbsp; ROLE 3</div>
+  <h2>الـ heuristics</h2>
+  <div class="sum">انت ماسك الـ scoring: تلات evaluation functions بيحوّلوا الوضعية لرقم واحد، من ناحية اللاعب
+  اللي عليه الدور.</div>
+</div>
+
+<div class="summary">
+  <div class="sent"><span class="label">الدور في جملة واحدة</span><p>انت ماسك الـ scoring: تلات دوال تقييم بتحوّل الوضعية لرقم واحد، من ناحية اللي عليه الدور.</p></div>
+  <div class="grid2">
+  <div class="card"><span class="label">انت ماسك إيه</span><span class="lead">ملفاتك، ومفيش غيرها</span><p><code>amazons/heuristics.py</code> (109 سطر)، و<code>docs/heuristics_memo.md</code>، الورقة الواحدة اللي بتقول كل heuristic بيقيس إيه، وRole 6 بيقتبسها في الـ discussion.</p></div>
+  <div class="card"><span class="label">محتاج إيه الأول</span><span class="lead">حد تاني يخلّصه</span><p><code>board.py</code> من Role 1: <code>cells</code> و<code>amazons</code> ومشاوير الـ queen. مفيش غيره، ومفيش حاجة من Role 2.</p></div>
+  </div>
+  <div class="grid2">
+  <div class="card"><span class="label">بتسلّم إيه</span><span class="lead">ولمين</span><p><code>evaluate(cells, amazons, player, name)</code> لـ Role 2 و 4 و 5، والـ memo لـ Role 6.</p></div>
+  <div class="card"><span class="label">مش بتلمس إيه</span><span class="lead">مش بتاعك، ومش بتعدّله</span><p><code>search.py</code> و<code>board.py</code> و<code>experiments/</code>. انت بتشغّل suite الـ heuristics، بس Role 4 هو اللي ماسك السكريبت والـ CSVs.</p></div>
+  </div>
+  <div class="card wide"><span class="label">تكون خلصت لما</span><span class="lead">سطر واحد هنا، والشيك ليست الكاملة في القسم 5</span><p>H1 بترجّع 0 على وضعية البداية المتماثلة، والتلات أسماء في <code>EVALUATORS</code> هما بالظبط <code>'territory'</code> و<code>'mobility'</code> و<code>'hybrid'</code>، وبـ H1 وضعية البداية بتتبحث في 8463 node و1.48 ثانية، وبـ H2 في 116318.</p></div>
+  <div class="grid2">
+    <div class="stat"><div class="n">14</div><div class="cap">ساعة، تقريبًا</div></div>
+    <div class="stat"><div class="n">أول يوم</div><div class="cap">بتبدأ</div></div>
+  </div>
+  <p class="note">الصفحة دي هي التسليم: مكتوبة عشان تتقري لوحدها، وتتطبع لوحدها. الأقسام من 1 لـ 8 اللي بعدها هي
+  التفاصيل اللي وراها، بالترتيب اللي انت محتاجه.</p>
+</div>
+
+<div class="sub"><span class="num">1</span> إيه اللي بتستلمه</div>
+<p>من Role 1: الوضعية الخام، وجدول الخطوط اللي هتمشي عليه. مش محتاج أي board object، ومفيش واحد بيتبعت لك.</p>
+<pre>from amazons.board import EMPTY, RAYS, SIZE
+
+cells     # bytearray(100): 0 empty, 1 white, 2 black, 3 arrow
+amazons   # {1: [sq, ...], 2: [sq, ...]}
+RAYS[sq]  # the eight queen lines leaving sq, as tuples of squares
+
+# contract: return an int from the point of view of `player`
+# positive is good for player; the search negates it at the next level up</pre>
+
+<div class="sub"><span class="num">2</span> إيه اللي بتبنيه</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">H1</span>
+    <span class="lead">Territory بالـ BFS</span>
+    <p><code>h_territory(cells, amazons, player)</code>: flood fill من amazons كل لاعب على حركات الـ queen،
+    عدّ المربعات الفاضية اللي كل لاعب يوصلها، وارجّع بتاعي ناقص بتاعهم. مبني على
+    <code>reachable_map(cells, amazons)</code> اللي بيرجّع <code>(count, seen)</code>.</p>
+  </div>
+  <div class="card">
+    <span class="label">H2</span>
+    <span class="lead">Mobility</span>
+    <p><code>h_mobility(cells, amazons, player)</code>: <code>mobility(cells, amazons)</code> بيعدّ مربعات
+    الوصول بتاعة amazons لاعب واحد؛ والـ heuristic هو بتاعي ناقص بتاعهم. من غير BFS، فهو أرخص التلاتة.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">H3</span>
+    <span class="lead">الـ extension</span>
+    <p><code>h_hybrid(cells, amazons, player)</code> هو <code>h_territory</code> زائد
+    <code>h_mobility</code>، الاتنين محسوبين زي ما هما في H1 و H2 ومجموعين على طول. ده اختيار تالت، ومش بديل
+    عن الاتنين اللي الـ brief طالبهم.</p>
+  </div>
+  <div class="card">
+    <span class="label">الـ dispatch</span>
+    <span class="lead">اسم واحد، أربع إجابات</span>
+    <p><code>EVALUATORS</code> بيربط <code>'territory'</code> و<code>'mobility'</code> و<code>'hybrid'</code>
+    بالتلات functions. و<code>evaluate(cells, amazons, player, name)</code> بيدوّر على الاسم وبيرجّع 0
+    لـ <code>None</code> أو <code>'none'</code>: مفيش heuristic، فالـ search بيشوف كسب وخسارة بس.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">الـ helpers</span>
+    <span class="lead">مكتوبة، ومش مستخدمة</span>
+    <p><code>reachable_weighted(cells, amazons, decay=0.85)</code> بيوزن المربع اللي بيتوصل له عند عمق BFS
+    <i>d</i> بـ <i>0.85<sup>d</sup></i>. موجودة في الملف كخطوة تالية واضحة، ومفيش رقم في التقرير بيعتمد عليها.</p>
+  </div>
+  <div class="card">
+    <span class="label">المقياس</span>
+    <span class="lead">ليه H3 بيشبه H2</span>
+    <p>الاتنين بيعدّوا مربعات، تقريبًا من 0 لـ 100، فجمعهم بيخلّي نفس المقياس. عشان كده H3 بيسجّل نفس عدد
+    الـ nodes بتاع H2 في البداية وفي p10: 116318 و 48165 في الجدول.</p>
+  </div>
+</div>
+
+<div class="card wide">
+  <span class="label">الـ memo</span>
+  <span class="lead">صفحة واحدة، لـ Role 6</span>
+  <p><code>docs/heuristics_memo.md</code>: كل واحد بيقيس إيه، والنداء الواحد بيكلّف كام في الـ leaf، ولو هتختار واحد بس تختار مين، و8463 مقابل 116318 بيقولوا إيه عن المقايضة. Role 6 بيقتبسها في الـ discussion و Role 4 بيقراها قبل ما يختار يرسم إيه.</p>
+</div>
+
+<div class="sub"><span class="num">3</span> ابنيه بالترتيب ده</div>
+<ol class="steps">
+  <li><code>mobility()</code>: مشي الـ queen العادي، من غير BFS. اتأكد إن الـ amazon المحبوس بياخد 0.</li>
+  <li><code>reachable_map()</code>: الـ BFS. علّم المربع إنه اتشاف قبل ما تحطه في الـ frontier، وإلا الـ fill
+  بيلف للأبد.</li>
+  <li><code>h_territory()</code>: بتاعي ناقص بتاعهم.</li>
+  <li><code>h_mobility()</code> فوق <code>mobility()</code>.</li>
+  <li><code>h_hybrid()</code>: الجمع، ومش حاجة تانية.</li>
+  <li><code>EVALUATORS</code> و<code>evaluate()</code>، ومعاهم حالة <code>'none'</code> اللي بترجّع 0.</li>
+  <li><code>reachable_weighted()</code>، لو عايز الـ extension مكتوب.</li>
+</ol>
+
+<div class="sub"><span class="num">4</span> اختبره من غير الباقي</div>
+<pre>python3 -m unittest discover -s tests -v
+python3 -m amazons.play --selfplay --plies 2 --quiet</pre>
+<p class="note">تستين الـ heuristic بيطلعوا ok. وضعية البداية متماثلة، فـ H1 فيها بيساوي 0: مفيش لاعب عنده
+territory أكتر من التاني. أي رقم غير 0 هناك معناه إن الـ fill بيعدّ الـ amazons نفسها.</p>
+
+<div class="sub"><span class="num">5</span> تكون خلصت لما</div>
+<div class="check"><span class="box"></span><p>H1 بيرجّع 0 على وضعية البداية، لأنها متماثلة.</p></div>
+<div class="check"><span class="box"></span><p>H1 بيقل بعد الـ arrow <code>d1-d4/d7</code>، اللي بياخد مربعات من الأبيض.</p></div>
+<div class="check"><span class="box"></span><p><code>evaluate(..., 'none')</code> بيرجّع 0 لكل leaf مش نهائي.</p></div>
+<div class="check"><span class="box"></span><p>التلات أسماء في <code>EVALUATORS</code> هما بالظبط <code>'territory'</code> و<code>'mobility'</code> و<code>'hybrid'</code>.</p></div>
+<div class="check"><span class="box"></span><p>بـ H1 وضعية البداية بتتبحث في 8463 node و 1.48 ثانية؛ وبـ H2 بتطلع 116318 node. لو أرقامك بعيدة عن دي، المشكلة في الـ interface مش في الـ search.</p></div>
+<div class="check"><span class="box"></span><p>كل evaluator بيرجّع <code>int</code> مش float، عشان الـ scores تتقارن بالظبط.</p></div>
+<div class="check"><span class="box"></span><p>تست زيادة من عندك: لكل evaluator، الـ score بتاع الأبيض هو سالب الـ score بتاع الأسود على نفس الوضعية.</p></div>
+
+<div class="sub"><span class="num">6</span> بتسلّم إيه</div>
+<div class="grid3">
+  <div class="card"><span class="label">إيه</span><span class="lead">heuristics.py والتلات أسماء</span>
+    <p>الملف، والأسماء بالظبط <code>'territory'</code> و<code>'mobility'</code> و<code>'hybrid'</code>
+    و<code>'none'</code>.</p></div>
+  <div class="card"><span class="label">لمين</span><span class="lead">Roles 2، 4، 5</span>
+    <p>Role 2 بينده <code>evaluate</code> عند كل leaf، و Role 4 بيشغّل التلاتة جنب بعض، و Role 5 بيحطهم في
+    dropdown.</p></div>
+  <div class="card"><span class="label">في أنهي شكل</span><span class="lead">مدفوع، وسطر واحد</span>
+    <p><code>evaluate(cells, amazons, player, name)</code> والـ <code>name</code> من الأربع أسماء دول.</p></div>
+</div>
+
+<div class="sub"><span class="num">7</span> في الـ viva</div>
+<div class="viva">
+  <p>«H1 هو الـ territory بالـ BFS: عدد المربعات الفاضية اللي كل لاعب يوصلها، مطروح.»</p>
+  <p>«H2 هو الـ mobility: عدد حركات الـ queen اللي كل لاعب عنده، مطروح. أرخص لأن مش محتاج flood fill.»</p>
+  <p>«H3 هو الـ extension، الاتنين مجموعين. الاتنين المطلوبين بيتطبّقوا منفصلين في الجداول، فـ H3 عمره ما
+  بيقف مكان واحد منهم.»</p>
+</div>
+
+<div class="sub"><span class="num">8</span> المجهود والمخاطر</div>
+<div class="risk">
+  <div class="stat"><div class="n">14</div><div class="cap">ساعة، تقريبًا</div></div>
+  <div class="text"><b>تلات طرق الشغل بتبوظ بيهم.</b> <b>‏BFS بيعلّم المربعات بعد ما يحطها في الـ frontier:</b>
+  المربع بيتعدّ كذا مرة والـ territory بيطلع فوق. <b>عدّ مربعات الـ amazons نفسها:</b> الـ territory يبدأ من 8
+  بدل 0 وتست التماثل تفشل. <b>جمع حدين من نفس الحجم في H3:</b> فرق territory كبير يقدر يخبّي مشكلة mobility،
+  وده بالظبط اللي قسم المناقشة بيقوله.</div>
+</div>
+</div>
+
+<!-- ======================================================= role 4 -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7 &nbsp;|&nbsp; ROLE 4</div>
+  <h2>التجارب والرسومات</h2>
+  <div class="sum">انت ماسك القياسات: الوضعيات الثابتة، الأربع suites، والجداول والـ plots اللي التقرير
+  بيقتبسها.</div>
+</div>
+
+<div class="summary">
+  <div class="sent"><span class="label">الدور في جملة واحدة</span><p>انت ماسك القياسات: الوضعيات السبع الثابتة، وأربع مجموعات تجارب، وكل رقم التقرير بيقوله.</p></div>
+  <div class="grid2">
+  <div class="card"><span class="label">انت ماسك إيه</span><span class="lead">ملفاتك، ومفيش غيرها</span><p><code>experiments/</code> (سبع ملفات، 840 سطر)، وملفات الـ CSV اللي بيكتبها، والرسومات في <code>figures/</code>.</p></div>
+  <div class="card"><span class="label">محتاج إيه الأول</span><span class="lead">حد تاني يخلّصه</span><p><code>search.py</code> من Role 2 و<code>heuristics.py</code> من Role 3، ويكونوا بيتنادوا. السبع وضعيات والـ harness مش محتاجينهم، فابني دول الأول.</p></div>
+  </div>
+  <div class="grid2">
+  <div class="card"><span class="label">بتسلّم إيه</span><span class="lead">ولمين</span><p>الـ CSVs والجداول والرسومات الجاهزة لـ Role 6. مفيش رقم في التقرير بيتكتب بإيد، وده قانونك.</p></div>
+  <div class="card"><span class="label">مش بتلمس إيه</span><span class="lead">مش بتاعك، ومش بتعدّله</span><p>موديولات الـ engine. لو رقم باين غلط بتبلّغ Role 2 و 3، ومش بتغيّر كودهم عشان جدول يبان أحسن.</p></div>
+  </div>
+  <div class="card wide"><span class="label">تكون خلصت لما</span><span class="lead">سطر واحد هنا، والشيك ليست الكاملة في القسم 5</span><p>أمر واحد بيشغّل الأربع suites من أول لآخر، وكل صف في Table 2 وجدول الترتيب بيتبنى من الـ CSVs، وأرقام الـ branching بتطلع 2176 و 849 و 569 و 165 و 81 و 54 و 23.</p></div>
+  <div class="grid2">
+    <div class="stat"><div class="n">15</div><div class="cap">ساعة، تقريبًا</div></div>
+    <div class="stat"><div class="n">يوم اتنين</div><div class="cap">بتبدأ</div></div>
+  </div>
+  <p class="note">الصفحة دي هي التسليم: مكتوبة عشان تتقري لوحدها، وتتطبع لوحدها. الأقسام من 1 لـ 8 اللي بعدها هي
+  التفاصيل اللي وراها، بالترتيب اللي انت محتاجه.</p>
+</div>
+
+<div class="sub"><span class="num">1</span> إيه اللي بتستلمه</div>
+<p>من Role 2، searcher بيسجّل اللي عمله. ومن Role 3، التلات heuristics. ومن Role 1، صيغة نص الوضعية اللي بتخلّي
+الوضعية الثابتة ثابتة.</p>
+<pre>from amazons.board import Board, WHITE, BLACK, move_name
+from amazons.search import Searcher
+from amazons import heuristics
+from positions import POSITIONS        # {'start': text, 'p10': text, ...}
+
+searcher = Searcher(depth=..., heuristic=..., ordering=..., pruning=...)
+searcher.search(board) -&gt; SearchResult
+# fields you must record: nodes, cutoffs, evaluations, time, score,
+#                         best_move, completed_depth, branching</pre>
+
+<div class="sub"><span class="num">2</span> إيه اللي بتبنيه</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">POSITIONS.PY</span>
+    <span class="lead">الوضعيات السبع الثابتة</span>
+    <p><code>POSITIONS</code> بيربط اسم بنص وضعية: <code>start</code> و<code>p10</code> و<code>p20</code>
+    و<code>p30</code> و<code>p40</code> و<code>p50</code> و<code>p60</code>. كل إعداد بيتقاس عليهم، فأي سطرين
+    يبقوا قابلين للمقارنة.</p>
+  </div>
+  <div class="card">
+    <span class="label">MAKE_POSITIONS.PY</span>
+    <span class="lead">جم منين</span>
+    <p>بيلعب ماتش self-play واحد وبيحفظ الوضعية عند ply 0 و 10 و 20 و 30 و 40 و 50 و 60، وكمان
+    <code>branching.csv</code> بعدد الحركات القانونية عند كل ply.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">RUN_EXPERIMENTS.PY</span>
+    <span class="lead">الأربع suites</span>
+    <p><code>suite_bench</code> (أربعتاشر إعداد في <code>BENCH_CONFIGS</code>)، و<code>suite_ordering</code>
+    (أربع طرق على start و p20)، و<code>suite_depth</code> (أربع ميزانيات وقت على start و p10 و p20)،
+    و<code>suite_games</code> (تلات ماتشات heuristic ضد heuristic). وملف CSV لكل suite.</p>
+  </div>
+  <div class="card">
+    <span class="label">RUN_EXPERIMENTS.PY</span>
+    <span class="lead">مبني إنه يكمّل من حيث وقف</span>
+    <p>كل سطر خلص بيتضاف في آخر الملف ومفتاحه بيتحفظ في <code>results/state.json</code>، فـ
+    <code>--budget</code> ثانية تقدر تشغّله تاني وتاني والتشغيل اللي بعده يكمّل. و<code>FIELDS</code> هو ترتيب
+    الأعمدة.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">RUN_EXPERIMENTS.PY</span>
+    <span class="lead">الماتشات</span>
+    <p><code>play_game(game_id, white_h, black_h, max_plies=120)</code> بيلعب ماتش كامل على depth 2، بيسجّل كل
+    ply، وبيحكم بالـ territory لو وصل لسقف الـ ply.</p>
+  </div>
+  <div class="card">
+    <span class="label">MAKE_TABLES.PY / MAKE_FIGURES.PY</span>
+    <span class="lead">المخرجات</span>
+    <p>بيقرّوا الـ CSV ويكتبوا <code>docs/tables/tab_*.tex</code> و<code>figures/fig_*.png</code>. مفيش رقم في
+    التقرير مكتوب بإيد، وده بالظبط فايدة الاتنين دول.</p>
+  </div>
+</div>
+
+<div class="sub"><span class="num">3</span> ابنيه بالترتيب ده</div>
+<ol class="steps">
+  <li><code>positions.py</code>، مولّد بـ <code>make_positions.py</code>. اطبع الأسماء السبعة وواحد من النصوص.</li>
+  <li>إعداد bench واحد من الأول للآخر: شغّل الـ search، اكتب سطر CSV واحد، واقرا السطر.</li>
+  <li>التلاتاشر إعداد التانيين. استخدم ميزانية صغيرة وشغّله تاني لحد ما يطبع complete.</li>
+  <li>الـ ordering والـ depth والـ games suites.</li>
+  <li><code>make_tables.py</code>، وبعدين قارن الجدول 3 بالـ CSV بعينك، سطر بسطر.</li>
+  <li><code>make_figures.py</code>، وبعدين بصّ على الأربع رسومات.</li>
+</ol>
+
+<div class="sub"><span class="num">4</span> اختبره من غير الباقي</div>
+<pre>python3 experiments/make_positions.py
+python3 experiments/run_experiments.py --suite bench --budget 60
+python3 experiments/make_tables.py
+python3 experiments/make_figures.py</pre>
+<p class="note">الـ runner بيطبع سطر لكل صف خلص وبعده <code>[bench] complete</code>، أو <code>paused</code> لو
+الميزانية خلصت، وساعتها تشغّل نفس الأمر تاني. الـ runner بيضيف في آخر الملف: عشان تقيس من الأول، حرّك
+<code>experiments/results/</code> بعيد بدل ما تمسح سطور.</p>
+
+<div class="sub"><span class="num">5</span> تكون خلصت لما</div>
+<div class="check"><span class="box"></span><p><code>bench.csv</code> و<code>ordering.csv</code> و<code>depth.csv</code> و<code>games.csv</code> و<code>branching.csv</code> موجودين وبترتيب <code>FIELDS</code>.</p></div>
+<div class="check"><span class="box"></span><p>الجدول 1 الحركات القانونية: 2176 و 849 و 569 و 165 و 81 و 54 و 23 عند ply من 0 لـ 60.</p></div>
+<div class="check"><span class="box"></span><p>الجدول 3 في البداية: H1 بـ 8463 node في 1.48 ثانية، و H2 بـ 116318 في 1.33، و H3 بـ 116318 في 20.95.</p></div>
+<div class="check"><span class="box"></span><p>الجدول 4 في البداية: 8652 و 8593 و 8463 و 8463 لـ none و static و restrict و history.</p></div>
+<div class="check"><span class="box"></span><p>الجدول 5: ميزانية 5.0 ثانية في البداية بتكمّل depth 2.</p></div>
+<div class="check"><span class="box"></span><p>الجدول 6: 84 و 76 و 85 ply، كسبهم الأسود والأسود والأبيض.</p></div>
+<div class="check"><span class="box"></span><p>لو مسحت <code>docs/tables/</code> و<code>figures/</code> وشغّلت الكاتبين تاني، بيرجعوا زي ما هما بالظبط.</p></div>
+
+<div class="sub"><span class="num">6</span> بتسلّم إيه</div>
+<div class="grid3">
+  <div class="card"><span class="label">إيه</span><span class="lead">الـ CSV والستة جداول والرسومات</span>
+    <p><code>results/*.csv</code> و<code>docs/tables/tab_*.tex</code> و<code>figures/fig_*.png</code>.</p></div>
+  <div class="card"><span class="label">لمين</span><span class="lead">Role 6، وبعدين 5 و 7</span>
+    <p>Role 6 بيحط كل جدول وكل رسمة؛ و Roles 5 و 7 بيقتبسوا الأرقام الكبيرة.</p></div>
+  <div class="card"><span class="label">في أنهي شكل</span><span class="lead">مدفوع، ومعاه لستة قصيرة</span>
+    <p>الملفات على main، ورسالة فيها الستة أرقام اللي تختارهم لو كان لازم تختار.</p></div>
+</div>
+
+<div class="sub"><span class="num">7</span> في الـ viva</div>
+<div class="viva">
+  <p>«كل رقم في التقرير جاي من CSV تحت <code>experiments/results</code>، مكتوب بـ runner واحد، فمفيش حاجة
+  مكتوبة بإيد.»</p>
+  <p>«السبع وضعيات ثابتة، فكل إعداد بيتقارن على نفس الوضعيات وبنفس الـ depth.»</p>
+  <p>«plain minimax على depth 2 في وضعية البداية كان هيوصل 4,309,329 node، عشان كده بيتشغّل على آخر وضعيتين
+  بس؛ والشرطة في الجدول هي المكان اللي متجرّبش فيه.»</p>
+</div>
+
+<div class="sub"><span class="num">8</span> المجهود والمخاطر</div>
+<div class="risk">
+  <div class="stat"><div class="n">15</div><div class="cap">ساعة، تقريبًا</div></div>
+  <div class="text"><b>تلات طرق الشغل بتبوظ بيهم.</b> <b>الأوقات بتاعة جهاز واحد:</b> اقتبسها زي ما اتقاست هنا
+  وقول كده، عمرك ما تقولها كخاصية للخوارزمية. <b>suite بتقف عند الميزانية بتبان فشل:</b> هي بتكمّل من حيث
+  وقفت، شغّلها تاني. <b>‏minimax على depth 2 في وضعية بدري شغل ساعات:</b> متصلّحش ده بتغيير الإعداد؛ الشرطة
+  في الجدول هي الإجابة الأمينة.</div>
+</div>
+</div>
+
+<!-- ======================================================= role 5 -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7 &nbsp;|&nbsp; ROLE 5</div>
+  <h2>الواجهة (GUI)</h2>
+  <div class="sum">انت ماسك الواجهة: الـ board اللي المصحّح بيكليك عليه، ولوحة الإحصائيات، ونسخة التيرمنال اللي
+  بتثبت إن الـ engine بيشتغل.</div>
+</div>
+
+<div class="summary">
+  <div class="sent"><span class="label">الدور في جملة واحدة</span><p>انت ماسك الواجهة: الـ board اللي المصحّح بيضغط عليه، ولوحة الإحصائيات، ونسخة التيرمنال اللي بتثبت إن الـ engine بيلعب.</p></div>
+  <div class="grid2">
+  <div class="card"><span class="label">انت ماسك إيه</span><span class="lead">ملفاتك، ومفيش غيرها</span><p><code>amazons/gui.py</code> (426 سطر)، و<code>amazons/play.py</code> (113 سطر)، والسكرين شوتس في <code>docs/screens/</code> اللي Role 6 و 7 بيستخدموها.</p></div>
+  <div class="card"><span class="label">محتاج إيه الأول</span><span class="lead">حد تاني يخلّصه</span><p><code>Searcher</code> و<code>SearchResult</code> من Role 2، و<code>EVALUATORS</code> من Role 3، و<code>moves_from</code> و<code>arrows_from</code> من Role 1. ابدأ بـ stubs وحطّ الحقيقي بعدين.</p></div>
+  </div>
+  <div class="grid2">
+  <div class="card"><span class="label">بتسلّم إيه</span><span class="lead">ولمين</span><p>GUI شغال، والخمس routes بتاعته، و<code>play.py</code> لـ Role 6 و 7 للتقرير والدليل.</p></div>
+  <div class="card"><span class="label">مش بتلمس إيه</span><span class="lead">مش بتاعك، ومش بتعدّله</span><p>الـ engine. الـ GUI بينادي <code>search</code> و<code>evaluate</code>، ومش بيقيّم وضعية بنفسه، ومش بيعدّل موديول مش بتاعه.</p></div>
+  </div>
+  <div class="card wide"><span class="label">تكون خلصت لما</span><span class="lead">سطر واحد هنا، والشيك ليست الكاملة في القسم 5</span><p>لعبة كاملة بتتلعب وتترجع وتتعاد في المتصفح، واللوحة بتورّي nodes وcutoffs والوقت لكل حركة AI، و<code>play.py</code> بيخلّص لعبة self-play من غير نافذة.</p></div>
+  <div class="grid2">
+    <div class="stat"><div class="n">16</div><div class="cap">ساعة، تقريبًا</div></div>
+    <div class="stat"><div class="n">يوم اتنين</div><div class="cap">بتبدأ</div></div>
+  </div>
+  <p class="note">الصفحة دي هي التسليم: مكتوبة عشان تتقري لوحدها، وتتطبع لوحدها. الأقسام من 1 لـ 8 اللي بعدها هي
+  التفاصيل اللي وراها، بالترتيب اللي انت محتاجه.</p>
+</div>
+
+<div class="sub"><span class="num">1</span> إيه اللي بتستلمه</div>
+<p>من Role 2 لاعب. ومن Role 1 نصّين الحركة اللي الكليكات محتاجاها، وأسماء المربعات.</p>
+<pre>from amazons.agent import Agent
+from amazons.board import Board, WHITE, BLACK, encode_move, decode_move, move_name
+
+board.moves_from(frm)          -&gt; list[int]    # where the picked amazon can go
+board.arrows_from(frm, to)     -&gt; list[int]    # where the arrow can go from there
+
+Agent(heuristic=..., depth=..., time_limit=..., ordering='restrict',
+      pruning=True, name=None).choose(board) -&gt; SearchResult</pre>
+
+<div class="sub"><span class="num">2</span> إيه اللي بتبنيه</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">GUI.PY</span>
+    <span class="lead">حالة اللعبة</span>
+    <p><code>class Game</code> شايل الـ board واللاعب البشري والـ agent. و<code>state()</code> بيرجّع الـ JSON
+    اللي الصفحة بترسمه: <code>board</code> و<code>to_move</code> و<code>human</code> و<code>legal</code>
+    و<code>last_move</code> و<code>log</code> و<code>stats</code> و<code>message</code> و<code>game_over</code>.</p>
+  </div>
+  <div class="card">
+    <span class="label">GUI.PY</span>
+    <span class="lead">اللي بتعمله</span>
+    <p><code>reset(human, algorithm, heuristic, depth, time_limit)</code> و<code>human_move(frm, to, arrow)</code>
+    و<code>ai_move()</code> و<code>undo()</code> (دور كامل، بتاعك وبتاع الرد) و<code>_play()</code>
+    و<code>_stats_text()</code>.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">GUI.PY</span>
+    <span class="lead">السيرفر</span>
+    <p><code>Handler</code> بيرد على <code>GET /</code> بالصفحة، وعلى <code>POST</code> لـ
+    <code>/api/state</code> و<code>/api/new</code> و<code>/api/move</code> و<code>/api/ai</code>
+    و<code>/api/undo</code> بالحالة الجديدة كـ JSON. و<code>main()</code> بيشغّل
+    <code>ThreadingHTTPServer</code> على 127.0.0.1:8000 ويفتح المتصفح.</p>
+  </div>
+  <div class="card">
+    <span class="label">GUI.PY</span>
+    <span class="lead">الصفحة</span>
+    <p><code>PAGE</code> هو HTML string واحد بالـ CSS والـ JavaScript جواه: الـ board، أربع لوحات (لعبة جديدة،
+    إحصائيات، سجل الحركات، رسالة)، ومعالجة الكليكات: من، وبعدين إلى، وبعدين الـ arrow.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">PLAY.PY</span>
+    <span class="lead">التوأم في التيرمنال</span>
+    <p><code>parse_move</code> بياخد <code>d1-d4/f5</code> و<code>d1 d4 f5</code>، و<code>print_state</code>
+    بيرسم الـ board، و<code>main()</code> بياخد <code>--human</code> و<code>--heuristic</code>
+    و<code>--algorithm</code> و<code>--depth</code> و<code>--time</code> و<code>--ordering</code>
+    و<code>--selfplay</code> و<code>--plies</code> و<code>--quiet</code>.</p>
+  </div>
+  <div class="card">
+    <span class="label">اللوحة</span>
+    <span class="lead">تسع سطور، كلهم متقاسين</span>
+    <p>الخوارزمية، والـ heuristic، والـ depth والـ completed depth، والـ nodes، والـ cutoffs، وعدد تقييمات
+    الـ leaves، والوقت، والـ score، والحركة المختارة. كل قيمة جاية من <code>SearchResult</code>؛ مفيش حاجة
+    مخترعة للشاشة.</p>
+  </div>
+</div>
+
+<div class="sub"><span class="num">3</span> ابنيه بالترتيب ده</div>
+<ol class="steps">
+  <li><code>play.py</code> الأول: أرخص إثبات إن الـ engine بيلعب خالص.</li>
+  <li><code>Game</code> و<code>state()</code> من غير HTTP، وتشغّلهم من Python prompt.</li>
+  <li>الخمس routes والـ JSON state.</li>
+  <li>الصفحة: ارسم الـ board من array الـ <code>cells</code>، وبعدين التلات كليكات.</li>
+  <li>لوحة الإحصائيات من <code>_stats_text()</code>.</li>
+  <li>الـ undo، ورسالة نهاية اللعبة، ولوحة الإعدادات (algorithm و heuristic و depth و time limit).</li>
+</ol>
+
+<div class="sub"><span class="num">4</span> اختبره من غير الباقي</div>
+<pre>python3 -m amazons.play --selfplay --plies 6 --quiet
+python3 -m amazons.gui --no-browser
+curl -s localhost:8000/api/state | head -c 200</pre>
+<p class="note">التيرمنال بيطبع ست حركات للـ AI مع عدد الـ nodes والوقت. والسطر الأخير بيطبع JSON بيبدأ بـ
+array اسمه <code>board</code> فيه 100 رقم؛ لو الصفحة فاضية، الـ array ده هو اللي الصفحة مش قادرة ترسمه.</p>
+
+<div class="sub"><span class="num">5</span> تكون خلصت لما</div>
+<div class="check"><span class="box"></span><p>‏localhost:8000 بيعرض board 10×10 فيه تمانية amazons على المربعات القياسية.</p></div>
+<div class="check"><span class="box"></span><p>الحركة بتاخد تلات كليكات: الـ amazon، والوصول، والـ arrow، والكليك الغلط بيترفض.</p></div>
+<div class="check"><span class="box"></span><p>الـ AI بيرد، واللوحة بتعرض الـ nodes والـ cutoffs وتقييمات الـ leaves والوقت والـ score والحركة.</p></div>
+<div class="check"><span class="box"></span><p>الـ undo بيرجّع حركتك والرد، فالدور يرجعلك تاني.</p></div>
+<div class="check"><span class="box"></span><p>اللاعب اللي مبقاش عنده حركة بيطلّع رسالة الفوز، مش error.</p></div>
+<div class="check"><span class="box"></span><p>التيرمنال بياخد <code>d1-d4/f5</code> و<code>d1 d4 f5</code> وبيرفض الحركة الغلط من غير ما يقع.</p></div>
+<div class="check"><span class="box"></span><p>كل رقم على الشاشة جاي من حقل في <code>SearchResult</code>.</p></div>
+
+<div class="sub"><span class="num">6</span> بتسلّم إيه</div>
+<div class="grid3">
+  <div class="card"><span class="label">إيه</span><span class="lead">الـ demo وفقرة واحدة</span>
+    <p>الأمرين، وصورة من وضعية في وسط اللعب، والفقرة اللي بتوصف الشاشة في القسم 3.3.</p></div>
+  <div class="card"><span class="label">لمين</span><span class="lead">Roles 6 و 7</span>
+    <p>Role 6 محتاج الواجهة موصوفة في التقرير، و Role 7 محتاجها في قسم «إزاي تبدأ» في الدليل.</p></div>
+  <div class="card"><span class="label">في أنهي شكل</span><span class="lead">مدفوع، ومعاه الصورة</span>
+    <p>الموديولين على main، والصورة في الـ repo، والفقرة نص عادي في الرسالة.</p></div>
+</div>
+
+<div class="sub"><span class="num">7</span> في الـ viva</div>
+<div class="viva">
+  <p>«الواجهة عمرها ما بتختار حركة: بتنادي <code>Agent.choose</code> وبتطبع الـ <code>SearchResult</code>
+  اللي رجع.»</p>
+  <p>«الحركة تلات كليكات لأن الدور خطوتين، الـ amazon وبعده الـ arrow، والصفحة بتوضّح أنهي مربعات قانونية
+  بعد كل كليك.»</p>
+  <p>«وفيه نسخة تيرمنال كمان، فالـ engine يتعرض شغال من غير متصفح.»</p>
+</div>
+
+<div class="sub"><span class="num">8</span> المجهود والمخاطر</div>
+<div class="risk">
+  <div class="stat"><div class="n">16</div><div class="cap">ساعة، تقريبًا</div></div>
+  <div class="text"><b>تلات طرق الشغل بتبوظ بيهم.</b> <b>حركة depth 2 بتاخد حوالي 1.5 ثانية في البداية و 4.5
+  في p20:</b> الصفحة لازم تبيّن إنها بتفكر بدل ما تبان واقفة. <b>الصفحة والـ JSON لازم يتفقوا بالظبط:</b> حقل
+  واحد اسمه بيتغيّر والـ board بيقف يرسم في صمت. <b>تلات كليكات أكتر من اللي الناس متعوّدة عليه:</b> وضّح
+  المربع المختار والمربعات القانونية، وإلا المصحّح هيحس إنها بايظة.</div>
+</div>
+</div>
+
+<!-- ======================================================= role 6 -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7 &nbsp;|&nbsp; ROLE 6</div>
+  <h2>التقرير والـ literature</h2>
+  <div class="sum">انت ماسك التقرير: التمانية أقسام، والـ literature، والجداول والرسومات، وخريطة الـ marking
+  scheme.</div>
+</div>
+
+<div class="summary">
+  <div class="sent"><span class="label">الدور في جملة واحدة</span><p>انت ماسك التقرير: التمانية أقسام، والمصادر، والجداول والرسومات، وربط كل ده بسلم الدرجات.</p></div>
+  <div class="grid2">
+  <div class="card"><span class="label">انت ماسك إيه</span><span class="lead">ملفاتك، ومفيش غيرها</span><p><code>report.tex</code> وأربع أجزائه، والستة مصادر، و<code>report.pdf</code> المجمّع (19 صفحة).</p></div>
+  <div class="card"><span class="label">محتاج إيه الأول</span><span class="lead">حد تاني يخلّصه</span><p>الـ CSVs والرسومات من Role 4، والسكرين شوتس من Role 5، والـ memo من Role 3. أقسام الطريقة تقدر تكتبها قبلهم كلهم، من الكود على طول.</p></div>
+  </div>
+  <div class="grid2">
+  <div class="card"><span class="label">بتسلّم إيه</span><span class="lead">ولمين</span><p><code>report.pdf</code> لـ Role 7، اللي بيكتب منه الدليل وملزمة المراجعة.</p></div>
+  <div class="card"><span class="label">مش بتلمس إيه</span><span class="lead">مش بتاعك، ومش بتعدّله</span><p>الكود والأرقام. لو رقم مش متطابق مع الـ CSV، Role 4 بيعيد التجربة؛ انت مش بتعدّل الرقم عشان الجملة تظبط.</p></div>
+  </div>
+  <div class="card wide"><span class="label">تكون خلصت لما</span><span class="lead">سطر واحد هنا، والشيك ليست الكاملة في القسم 5</span><p>التمانية أقسام موجودين بترتيب الـ brief، وكل جدول بيتبنّى من CSV، والستة مصادر مذكورة ومتناقشة، وAppendix A بيربط كل صف في سلم الدرجات بالقسم اللي بيرد عليه.</p></div>
+  <div class="grid2">
+    <div class="stat"><div class="n">15</div><div class="cap">ساعة، تقريبًا</div></div>
+    <div class="stat"><div class="n">يوم تلاتة</div><div class="cap">بتبدأ</div></div>
+  </div>
+  <p class="note">الصفحة دي هي التسليم: مكتوبة عشان تتقري لوحدها، وتتطبع لوحدها. الأقسام من 1 لـ 8 اللي بعدها هي
+  التفاصيل اللي وراها، بالترتيب اللي انت محتاجه.</p>
+</div>
+
+<div class="sub"><span class="num">1</span> إيه اللي بتستلمه</div>
+<p>من Role 4 ست جداول مولّدة والرسومات. ومن Role 5 الفقرة اللي بتوصف الشاشة.</p>
+<pre>docs/tables/tab_space.tex     Table 1  the seven positions and their branching
+docs/tables/tab_pruning.tex   Table 2  plain minimax against alpha-beta
+docs/tables/tab_heur.tex      Table 3  the three heuristics
+docs/tables/tab_order.tex     Table 4  the four ordering modes
+docs/tables/tab_depth.tex     Table 5  iterative deepening
+docs/tables/tab_games.tex     Table 6  three head-to-head games
+
+figures/fig_*.png             the plots        docs/diagrams/*.png   the diagrams</pre>
+
+<div class="sub"><span class="num">2</span> إيه اللي بتبنيه</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">PART0 لـ PART3</span>
+    <span class="lead">التمانية أقسام</span>
+    <p>1 Introduction and Overview، 2 Representation of States, Actions and the State Space، 3 Proposed Solution and
+    System Design، 4 Design of the Heuristic Functions، 5 Applied Algorithms، 6 Experiments and Results، 7 Analysis
+    and Discussion، 8 Conclusion and Future Work.</p>
+  </div>
+  <div class="card">
+    <span class="label">PART3</span>
+    <span class="lead">الـ literature</span>
+    <p>ستة مصادر، كل واحد متقتبس ومتناقش: Snatzke (2004)؛ Kloetzer و Bouzy (2009)؛ Kloetzer و Iida و Bouzy (2008)
+    و (2007)؛ Knuth و Moore (1975)؛ Browne وآخرين (2012).</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">PART3</span>
+    <span class="lead">الملحقين</span>
+    <p>الملحق A بيربط كل سطر في الـ marking scheme بالقسم اللي بيرد عليه. والملحق B فيه الأربع أوامر اللي
+    بتشغّل البرنامج.</p>
+  </div>
+  <div class="card">
+    <span class="label">REPORT_STYLE.TEX</span>
+    <span class="lead">نظام التصميم</span>
+    <p>الـ macros اللي بتعمل الصفحات: <code>\amzband</code> و<code>\amzcard</code> و<code>\amzstat</code>
+    و<code>\amzstep</code> و<code>\amztab</code> و<code>\amzfig</code> و<code>\amzsub</code>. استخدمهم بدل ما
+    تخترع layout.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">DOCS/BUILD.SH</span>
+    <span class="lead">البناء</span>
+    <p>بيجمّع <code>report.tex</code> من الأربع أجزاء وبيبني التلات PDF، وبيطبع عدد الأخطاء وعدد الصفحات لكل
+    واحد.</p>
+  </div>
+  <div class="card">
+    <span class="label">الشكل العام</span>
+    <span class="lead">تمانية أقسام، ست جداول</span>
+    <p>اتنين heuristics متطبّقين منفصلين، و alpha-beta مرة لكل واحد فيهم، و benchmark للاتنين خوارزميات،
+    ومناقشة، وملحق بيثبت إن الـ marking scheme متغطي.</p>
+  </div>
+</div>
+
+<div class="sub"><span class="num">3</span> ابنيه بالترتيب ده</div>
+<ol class="steps">
+  <li>القسمين 2 و 4 الأول: التمثيل والـ heuristics مش محتاجين أرقام.</li>
+  <li>القسم 5 مع الـ pipeline، ورسمة الـ pruning، وكارتين الأرقام.</li>
+  <li>القسم 6 من الجداول. حط كل جدول بـ <code>\amztab</code> عشان الـ caption ما يهربش لصفحة تانية.</li>
+  <li>الأقسام 1 و 3 و 7 حواليهم، وبعدين 8.</li>
+  <li>المراجع والملحق A، وبعدين اتأكد إن كل سطر في الـ marking scheme متغطي.</li>
+  <li>اقرا الورق كله مرة على الورق. الأرقام المهمة لازم تتلاقى من غير ما تقرا فقرة.</li>
+</ol>
+
+<div class="sub"><span class="num">4</span> اختبره من غير الباقي</div>
+<pre>sh docs/build.sh</pre>
+<p class="note">بيرجعلك تلات سطور: report و documentation و study_guide، كل واحد بعدد أخطائه وعدد صفحاته.
+التقرير 19 صفحة وكل سطر بيقول errors=0.</p>
+
+<div class="sub"><span class="num">5</span> تكون خلصت لما</div>
+<div class="check"><span class="box"></span><p><code>sh docs/build.sh</code> بيطبع errors=0 للتلات مستندات، و 19 صفحة للتقرير.</p></div>
+<div class="check"><span class="box"></span><p>التمانية أقسام موجودين كلهم، بالترتيب اللي الـ brief بيستخدمه.</p></div>
+<div class="check"><span class="box"></span><p>كل جدول هو ملف من <code>docs/tables</code> محطوط بـ <code>\amztab</code>: مفيش رقم مكتوب في النص.</p></div>
+<div class="check"><span class="box"></span><p>ستة مصادر متقتبسين وكل واحد متناقش في النص، ومعاه URL أو DOI في اللستة.</p></div>
+<div class="check"><span class="box"></span><p>الملحق A بيرد على كل سطر في الـ marking scheme.</p></div>
+<div class="check"><span class="box"></span><p>alpha-beta ظاهرة مرة لكل heuristic، في الجدولين 2 و 3، زي ما الـ scheme بيطلب.</p></div>
+<div class="check"><span class="box"></span><p>مفيش صفحة فيها caption منفصل عن جدوله أو رسمته.</p></div>
+
+<div class="sub"><span class="num">6</span> بتسلّم إيه</div>
+<div class="grid3">
+  <div class="card"><span class="label">إيه</span><span class="lead">report.pdf ومصادره</span>
+    <p>الـ PDF، والأربع أجزاء، ولستة الادعاءات اللي محتاجة الكود وراها.</p></div>
+  <div class="card"><span class="label">لمين</span><span class="lead">Role 7</span>
+    <p>الدليل ومذكرات المراجعة بيتكتبوا من التقرير، فمش ممكن يبدأوا قبله.</p></div>
+  <div class="card"><span class="label">في أنهي شكل</span><span class="lead">مدفوع</span>
+    <p>الـ PDF و<code>docs/src</code> على main، وفقرة واحدة بتقول إيه اللي اتغيّر لو اتغيّر حاجة.</p></div>
+</div>
+
+<div class="sub"><span class="num">7</span> في الـ viva</div>
+<div class="viva">
+  <p>«التقرير ماشي بترتيب الـ brief نفسه، والملحق A بيربط كل سطر في الـ marking scheme بالقسم اللي بيرد عليه.»</p>
+  <p>«كل رقم فيه جاي من الـ CSV اللي تحت <code>experiments/results</code>. الجداول مولّدة، مش مكتوبة.»</p>
+  <p>«القسم 5 هو الجزء اللي لازم تعرف ترسمه على السبورة: ولّد الحركات، رتّبها، ابحث فيها، قيّم الـ leaves.»</p>
+</div>
+
+<div class="sub"><span class="num">8</span> المجهود والمخاطر</div>
+<div class="risk">
+  <div class="stat"><div class="n">15</div><div class="cap">ساعة، تقريبًا</div></div>
+  <div class="text"><b>تلات طرق الشغل بتبوظ بيهم.</b> <b>رقم مكتوب بإيد:</b> بيتغيّر عن الـ CSV أول ما تجربة
+  تتشغّل تاني. <b>جدول واحد للاتنين heuristics:</b> الـ scheme طالب alpha-beta مرة لكل heuristic، وجدول واحد
+  مش بيغطي ده. <b>نص بيوصف نسخة قديمة من الكود:</b> أسهل طريقة تخسر درجات في الـ viva، وأصعب حاجة تاخد
+  بالك منها.</div>
+</div>
+</div>
+
+<!-- ======================================================= role 7 -->
+<div class="chapter">
+<div class="band">
+  <div class="kicker">PROJECT 7 &nbsp;|&nbsp; ROLE 7</div>
+  <h2>الدوكيومنتيشن والتغليف</h2>
+  <div class="sum">انت ماسك كل حاجة حوالين التقرير: الدليل بالكلام البسيط، ومذكرات المراجعة، والـ cover sheet،
+  والـ repository، والتمرين على الـ viva.</div>
+</div>
+
+<div class="summary">
+  <div class="sent"><span class="label">الدور في جملة واحدة</span><p>انت ماسك كل حاجة حوالين التقرير: الدليل بالكلام البسيط، وملزمة المراجعة، والغلاف، والـ repository، والتدريب على الـ viva.</p></div>
+  <div class="grid2">
+  <div class="card"><span class="label">انت ماسك إيه</span><span class="lead">ملفاتك، ومفيش غيرها</span><p><code>documentation.pdf</code> (5 صفحات)، و<code>study_guide.pdf</code> (5 صفحات)، والغلاف، و<code>README.md</code>، و<code>docs/viva_prep.md</code>، الاتناشر سؤال اللي المصحّح متوقع يسألهم مع إجابات الفريق.</p></div>
+  <div class="card"><span class="label">محتاج إيه الأول</span><span class="lead">حد تاني يخلّصه</span><p><code>report.pdf</code> من Role 6، والبرنامج شغال من Role 5 عشان الدليل يوصف اللي على الشاشة فعلًا.</p></div>
+  </div>
+  <div class="grid2">
+  <div class="card"><span class="label">بتسلّم إيه</span><span class="lead">ولمين</span><p>التسليم للمصحّح: فولدر واحد، الأربع PDFs، والكود، ولينك الـ repository.</p></div>
+  <div class="card"><span class="label">مش بتلمس إيه</span><span class="lead">مش بتاعك، ومش بتعدّله</span><p>أرقام التقرير والكود. انت بتقتبسهم؛ لو واحد غلط بترجّعه لـ Role 6 أو Role 4، ومش بتصلّحه بنفسك.</p></div>
+  </div>
+  <div class="card wide"><span class="label">تكون خلصت لما</span><span class="lead">سطر واحد هنا، والشيك ليست الكاملة في القسم 5</span><p>مفيش placeholder فاضل على الغلاف، والوثيقتين بيتبنوا من المصدر بأمر واحد، وكل واحد من السبعة يقدر يجاوب الخمس أسئلة اللي في ملزمة المراجعة من غير ما يفتح التقرير.</p></div>
+  <div class="grid2">
+    <div class="stat"><div class="n">13</div><div class="cap">ساعة، تقريبًا</div></div>
+    <div class="stat"><div class="n">يوم أربعة</div><div class="cap">بتبدأ</div></div>
+  </div>
+  <p class="note">الصفحة دي هي التسليم: مكتوبة عشان تتقري لوحدها، وتتطبع لوحدها. الأقسام من 1 لـ 8 اللي بعدها هي
+  التفاصيل اللي وراها، بالترتيب اللي انت محتاجه.</p>
+</div>
+
+<div class="sub"><span class="num">1</span> إيه اللي بتستلمه</div>
+<p>من Role 5، إزاي البرنامج بيبدأ وإيه اللي الشاشة بتعرضه. ومن Role 6، التقرير والأرقام اللي وراه.</p>
+<pre>docs/src/documentation.tex   # seven sections, the user manual
+docs/src/study_guide.tex     # seven sections, the revision notes
+docs/cover_sheet.docx        # the course cover sheet
+README.md                    # the landing page of the repository
+docs/build.sh                # builds all three PDFs</pre>
+
+<div class="sub"><span class="num">2</span> إيه اللي بتبنيه</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">DOCUMENTATION.TEX</span>
+    <span class="lead">الدليل</span>
+    <p>سبع أقسام: البرنامج بيعمل إيه، وإزاي تبدأه، والشاشة، وإزاي بيختار حركة، وقواعد الـ scoring، والملفات،
+    وإيه اللي تعمله لو حاجة باظت.</p>
+  </div>
+  <div class="card">
+    <span class="label">STUDY_GUIDE.TEX</span>
+    <span class="lead">مذكرات المراجعة</span>
+    <p>سبع أقسام: ملخص التلاتين ثانية، والقواعد اللي تقولها، والخمس حاجات اللي المصحّح بيسأل عنها، والأرقام
+    اللي تفتكرها، وتسعة أسئلة viva بإجابات قصيرة، وأربع تغييرات live وفي أنهي function، وفقرة صريحة
+    للنقد الذاتي.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">COVER_SHEET.DOCX</span>
+    <span class="lead">الغلاف</span>
+    <p>استمارة الكورس. كل placeholder، الأسماء والأرقام والـ level والـ section وتاريخ المناقشة، بيتكتب قبل
+    التسليم، ومفيش واحد بيفضل placeholder.</p>
+  </div>
+  <div class="card">
+    <span class="label">README.MD</span>
+    <span class="lead">صفحة الـ repository الأولى</span>
+    <p>المشروع إيه، والأربع أوامر، وجدول الملفات، والتلات إعدادات، وفين التقرير والمستندين التانيين.</p>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <span class="label">الـ REPOSITORY</span>
+    <span class="lead">مكان واحد واضح لكل حاجة</span>
+    <p><code>amazons/</code> و<code>experiments/</code> و<code>tests/</code> و<code>figures/</code>
+    و<code>docs/</code> وفيه التلات PDF والـ cover sheet والمصادر والجداول، و<code>README.md</code> فوق.</p>
+  </div>
+  <div class="card">
+    <span class="label">التمرين</span>
+    <span class="lead">بصوت عالي، مش على الورق</span>
+    <p>التسعة أسئلة من مذكرات المراجعة، وبعدين الأربع تغييرات live والمحرر مفتوح. القراءة في السر مش
+    تمرين.</p>
+  </div>
+</div>
+
+<div class="sub"><span class="num">3</span> ابنيه بالترتيب ده</div>
+<ol class="steps">
+  <li>الـ README: هو أول حاجة المصحّح بيفتحها.</li>
+  <li><code>documentation.tex</code>، مكتوب من الكود اللي موجود دلوقتي.</li>
+  <li><code>study_guide.tex</code>، من أرقام التقرير وقسم المناقشة.</li>
+  <li>الـ cover sheet: اكتب كل placeholder، وبعدين اقراه زي ما المصحّح هيقراه.</li>
+  <li>اتمرّن على التسعة أسئلة بصوت عالي، وبعدين الأربع تغييرات والمحرر مفتوح.</li>
+  <li>المرور الأخير: ابني التلات PDF تاني واتأكد إن الـ repository مفيهوش ملفات زيادة.</li>
+</ol>
+
+<div class="sub"><span class="num">4</span> اختبره من غير الباقي</div>
+<pre>sh docs/build.sh
+python3 -m unittest discover -s tests</pre>
+<p class="note">تلات سطور من البناء، كلهم errors=0، و<code>Ran 9 tests</code> وبعدها <code>OK</code>. ومفيش
+حاجة تانية في الـ repository المفروض تبقى قديمة بعد كده.</p>
+
+<div class="sub"><span class="num">5</span> تكون خلصت لما</div>
+<div class="check"><span class="box"></span><p><code>documentation.pdf</code> و<code>study_guide.pdf</code> بيتبنوا بـ errors=0، خمس صفحات لكل واحد، وبتصميم التقرير.</p></div>
+<div class="check"><span class="box"></span><p>الـ cover sheet فيه كل placeholder متغيّر بقيمة حقيقية.</p></div>
+<div class="check"><span class="box"></span><p>الـ README فيه كل ملف والأربع أوامر، وكل أمر بيشتغل من clone نضيف.</p></div>
+<div class="check"><span class="box"></span><p>التسعة أسئلة تترد بصوت عالي من غير ورق.</p></div>
+<div class="check"><span class="box"></span><p>الأربع تغييرات الـ live بيشاوروا على أسماء الـ functions الحقيقية.</p></div>
+<div class="check"><span class="box"></span><p>الـ repository فيه التلات PDF والـ cover sheet والمصادر والجداول، ومفيش حاجة قديمة.</p></div>
+<div class="check"><span class="box"></span><p>التسليم مسمّى بالطريقة اللي الكورس بيطلبها، والـ repository private قبل ما اللينك يتشير.</p></div>
+
+<div class="sub"><span class="num">6</span> بتسلّم إيه</div>
+<div class="grid3">
+  <div class="card"><span class="label">إيه</span><span class="lead">تلات PDF وغلاف</span>
+    <p><code>report.pdf</code> و<code>documentation.pdf</code> و<code>study_guide.pdf</code>، والـ cover sheet،
+    ولينك الـ repository.</p></div>
+  <div class="card"><span class="label">لمين</span><span class="lead">المصحّح</span>
+    <p>ولباقي الفريق، اللي محتاجين يقرّوا مذكرات المراجعة قبل الـ viva.</p></div>
+  <div class="card"><span class="label">في أنهي شكل</span><span class="lead">الـ repository</span>
+    <p>اللينك، والـ PDF جوه <code>docs/</code> والـ cover sheet جنبهم.</p></div>
+</div>
+
+<div class="sub"><span class="num">7</span> في الـ viva</div>
+<div class="viva">
+  <p>«الدليل بيقول إزاي تشغّله؛ ومذكرات المراجعة هي اللي راجعت منها، وأرقامها هي أرقام التقرير، من نفس
+  الـ CSV.»</p>
+  <p>«لو عايز تغيّر حاجة live، أقدر أقولك هي في أنهي function وإيه اللي هيحصل للأرقام.»</p>
+  <p>«كل حاجة في الـ repository يا إما الكود، يا إما القياسات، يا إما مستند مكتوب منهم.»</p>
+</div>
+
+<div class="sub"><span class="num">8</span> المجهود والمخاطر</div>
+<div class="risk">
+  <div class="stat"><div class="n">13</div><div class="cap">ساعة، تقريبًا</div></div>
+  <div class="text"><b>تلات طرق الشغل بتبوظ بيهم.</b> <b>دوكيومنتيشن بيوصف function اتغيّر اسمها:</b> أسوأ من
+  مفيش، فاكتبه بعد ما الكود يتجمّد. <b>placeholder سايب على الغلاف:</b> أول حاجة المصحّح بيشوفها.
+  <b>مذكرات مراجعة بتوعد بأكتر من اللي التقرير بيقدمه:</b> بتجيب السؤال الوحيد اللي الفريق مش عارف يرد
+  عليه.</div>
+</div>
+</div>
+
+</body>
+</html>
