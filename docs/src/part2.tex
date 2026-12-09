@@ -1,0 +1,229 @@
+% ================================================================ 5
+\amzband{5}{Applied Algorithms}{Four steps turn a position into one chosen move: generate the moves, order them, search them, score the leaves.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{3pt}}>{\centering\arraybackslash}p{0.4cm}@{\hspace{3pt}}X@{\hspace{3pt}}>{\centering\arraybackslash}p{0.4cm}@{\hspace{3pt}}X@{\hspace{3pt}}>{\centering\arraybackslash}p{0.4cm}@{\hspace{3pt}}X@{}}
+\amzstep{1 \; GENERATE}{2176 moves at the start} & {\color{accent}\sffamily\Large\bfseries $\rightarrow$} &
+\amzstep{2 \; ORDER}{best-looking first} & {\color{accent}\sffamily\Large\bfseries $\rightarrow$} &
+\amzstep{3 \; SEARCH}{minimax with $\alpha\beta$} & {\color{accent}\sffamily\Large\bfseries $\rightarrow$} &
+\amzstep{4 \; SCORE}{H1 territory, H2 mobility} \\
+\end{tabularx}
+
+\vspace{11pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
+\amzcard{MOVE GENERATION}{Eight rays from every amazon}{%
+Walk each of the eight queen directions until a piece blocks it. Every empty square is a destination; from there
+the same walk finds the arrow square.
+
+\textbf{2176 moves in 0.3\,ms} at the starting position, one full pass.}{3.85cm} &
+\amzcard{MINIMAX}{Both sides play perfectly}{%
+The side to move maximises, the opponent minimises; the code is negamax, so each node returns one score and the
+parent negates it.
+
+It stops at a terminal position (no legal move: $-\text{MATE} + \text{ply}$, so a faster win is preferred), at the
+depth limit, or at a cutoff.}{3.85cm} \\
+\end{tabularx}
+
+\vspace{11pt}
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.70\textwidth]{fig_pruned_tree.png}
+\par\vspace{2pt}
+\refstepcounter{amzfig}
+{\footnotesize\color{muted}\textbf{Figure \theamzfig} Alpha-beta. Branches that cannot change the answer are skipped, so the move and the score come out exactly as in plain minimax. At depth 2 on the starting position that is a factor of about 500 less work (Section 6).}
+\end{minipage}
+
+\vspace{6pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{4,309,329}{nodes, plain minimax} &
+\amzstat{8,463}{nodes, alpha-beta} &
+\amzstat{99.8\%}{of the tree never visited} &
+\amzstat{2}{plies, start position} \\
+\end{tabularx}
+
+\amzsub{How alpha-beta is written}
+{\footnotesize\color{ink}Alpha-beta keeps a window $[\alpha,\beta]$: $\alpha$ is the best score the maximising side
+can already guarantee, $\beta$ the best the minimising side can. As soon as a node proves that its value is outside
+the window, the remaining children cannot change the final answer and are skipped. The algorithm returns exactly
+the same move and score as minimax; only the number of visited nodes changes. The same code, called with
+$\alpha=-\infty$ and $\beta=+\infty$ at every node, is plain minimax: that is the ``minimax without alpha-beta''
+configuration of the experiments.}
+
+\begin{amzcode}
+\begin{verbatim}
+search(board, depth, alpha, beta, ply):
+    if depth == 0:
+        if no legal move: return -MATE + ply
+        return heuristic(board)                  # H1, H2 or H3
+    moves = legal_moves(board);  if empty: return -MATE + ply
+    order(moves)
+    best = -INF
+    for m in moves:
+        make(m)
+        score = -search(board, depth-1, -beta, -alpha, ply+1)
+        unmake(m)
+        best = max(best, score)
+        alpha = max(alpha, best)
+        if alpha >= beta: break                  # cutoff
+    return best
+\end{verbatim}
+\end{amzcode}
+
+\vspace{9pt}
+{\sffamily\footnotesize\bfseries\color{accent}MOVE ORDERING \;\textbar\; FOUR MODES, COMPARED IN SECTION 6}
+
+\vspace{5pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{5pt}}X@{\hspace{5pt}}X@{\hspace{5pt}}X@{}}
+\amzcard{}{none}{the generator's own order}{1.55cm} &
+\amzcard{}{static}{central destination and arrow first}{1.55cm} &
+\amzcard{}{restrict}{squares cut off between amazons}{1.55cm} &
+\amzcard{}{history}{the restrict score plus past cutoffs}{1.55cm} \\
+\end{tabularx}
+
+\amzsub{The four ordering modes in full}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{NONE AND STATIC}{The two cheap modes}{%
+\textbf{none} is the natural order of the generator. \textbf{static} puts central destination and central arrow
+squares first, because central arrows cut more lines.}{3.2cm} &
+\amzcard{RESTRICT AND HISTORY}{The two scored modes}{%
+\textbf{restrict} scores every move by how many squares it cuts off between an opponent amazon and the arrow square
+($2\cdot\sum_{a\in\text{opp}} \mathrm{between}(a,\text{arrow})$ plus the centrality of destination and arrow), which
+is the ``arrow placements that restrict opponent mobility'' idea from the project description. \textbf{history} adds
+a history table that remembers which (from, to) pairs caused cutoffs earlier in the search.}{3.2cm} \\
+\end{tabularx}
+
+\vspace{8pt}
+{\footnotesize\color{ink}Alpha-beta only saves work when the best move is examined first. Which of the four modes
+actually helps is measured in Section 6.}
+
+\clearpage
+
+% ================================================================ 6
+\amzband{6}{Experiments and Results}{Every configuration, measured on the same seven positions, with the same depth.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{7}{test positions} &
+\amzstat{1 core}{CPython 3.10} &
+\amzstat{4}{ordering modes} &
+\amzstat{3}{complete games} \\
+\end{tabularx}
+
+\vspace{8pt}
+{\footnotesize\color{ink}Every number in this section was produced by \code{experiments/run\_experiments.py} on the
+same machine and is stored in \code{experiments/results/}. The seven positions come from one self-play game (Table
+1); each configuration was run on the same positions with the same depth, so the comparison is fair.}
+
+\amzsub{Branching factor}
+\noindent
+\begin{minipage}[t]{0.53\textwidth}
+\vspace{0pt}
+{\footnotesize\color{ink}The starting position has 2176 legal moves. During a game the number falls: 849 after ten
+plies, 569 after twenty, 165 after thirty. A greedy territory player closes the board quickly, which is itself an
+observation about the heuristic.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}
+\vspace{0pt}
+\begin{tabularx}{\linewidth}{@{}X@{\hspace{5pt}}X@{}}
+\amzstat{2176}{ply 0} & \amzstat{849}{ply 10} \\
+\end{tabularx}
+\vspace{5pt}
+\begin{tabularx}{\linewidth}{@{}X@{\hspace{5pt}}X@{}}
+\amzstat{569}{ply 20} & \amzstat{165}{ply 30} \\
+\end{tabularx}
+\end{minipage}
+
+\vspace{8pt}
+\amzfig{0.60\textwidth}{fig_branching.png}{Legal moves available at every ply of the self-play game used to generate the test positions.}
+
+\amzsub{Minimax versus alpha-beta}
+{\footnotesize\color{ink}At depth 1 the two are identical by definition (2176 nodes at the start, 0.39\,s), because
+pruning only starts to matter when there is something below the root. At depth 2 the difference is large: on the
+late positions, where plain minimax is still affordable, it visits 796 nodes against 270 for alpha-beta. On the
+starting position plain minimax at depth 2 would visit 4,309,329 nodes; that number was measured exactly by summing
+the legal-move counts of every child of the root (1 + 2176 root moves + 4,307,152 replies). Alpha-beta visits 8463
+nodes for the same depth and the same move, so the pruning removes 99.8\% of the tree.}
+
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}
+\amztabcaphere{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited and time in seconds). ``--'' means the plain-minimax run was not attempted because the projected node count would take several minutes.}
+\resizebox{\textwidth}{!}{\input{docs/tables/tab_pruning.tex}}
+\end{minipage}
+
+\vspace{8pt}
+\amzfig{0.92\textwidth}{fig_nodes_start.png}{Nodes visited by each configuration on the starting position (log scale).}
+
+\amzsub{The two heuristic functions, applied separately}
+{\footnotesize\color{ink}Table 3 lists, for every test position, the node count, time, score and chosen move of the
+three heuristics at depth 2 with alpha-beta. The two required heuristics behave very differently.}
+
+\vspace{5pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzcard{H1 \;\textbar\; TERRITORY}{8463 nodes, 1.48\,s}{%
+The slower evaluation, a full flood fill per leaf, but it prunes much better. It chooses \code{g1-g5/g1}, a central
+developing move.}{3.3cm} &
+\amzcard{H2 \;\textbar\; MOBILITY}{116\,318 nodes, 1.33\,s}{%
+Cheap per leaf (0.02\,s for the whole depth-1 search) but its scores are less correlated between neighbouring
+positions, so alpha-beta cuts less. It chooses \code{g1-g7/b7}, pushing towards the opponent and cutting the long
+diagonal.}{3.3cm} &
+\amzcard{H3 \;\textbar\; COMBINED}{116\,318 nodes, 20.95\,s}{%
+Inherits both: the same node count as $H_2$ at the start but the cost of $H_1$ per node, which makes it the slowest
+configuration.}{3.3cm} \\
+\end{tabularx}
+
+\vspace{6pt}
+{\footnotesize\color{ink}The two heuristics therefore disagree about the best move in the opening, which is the
+interesting result: territory says ``occupy the centre'', mobility says ``restrict the opponent''.}
+
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}
+\amztabcaphere{The three heuristics at depth 2 with alpha-beta, on every test position.}
+\resizebox{\textwidth}{!}{\input{docs/tables/tab_heur.tex}}
+\end{minipage}
+
+\amzfig{0.72\textwidth}{fig_time_start.png}{Time to choose one move on the starting position, log scale.}
+
+\amzsub{Move ordering}
+{\footnotesize\color{ink}At depth 2 ordering changes little: 8652 nodes without ordering against 8463 with the
+restrict ordering at the start, and slightly worse at p20. At this depth there is only one level of replies below
+the root, alpha-beta already cuts almost everything, and the order of the root moves only changes which cut happens
+first. Ordering is expected to pay off at depth 3 and beyond, where the tree below each root move is large; the
+measured cost of the restrict ordering, a few percent of the total time, is small enough to keep it on by default.}
+
+\vspace{6pt}
+\amztab{Move ordering at depth 2 with $H_1$: nodes visited (time).}{docs/tables/tab_order.tex}
+
+\vspace{6pt}
+\amzfig{0.60\textwidth}{fig_ordering.png}{Nodes visited by each ordering mode at depth 2.}
+
+\amzsub{Searching under a time limit}
+{\footnotesize\color{ink}The GUI can run the search with a time limit and iterative deepening: it searches to depth
+1, then 2, then 3, and stops when the budget is exhausted, keeping the last completed depth. With half a second the
+program completes depth 1, with one to two seconds depth 2, and on the middle-game position even five seconds are
+not enough to finish depth 3. This is the practical face of the branching factor: a Python implementation can
+afford two plies in the opening, not three.}
+
+\vspace{6pt}
+\amztab{Iterative deepening with a time budget ($H_1$, alpha-beta).}{docs/tables/tab_depth.tex}
+
+\vspace{6pt}
+\amzfig{0.60\textwidth}{fig_depth.png}{Nodes searched as the time budget grows.}
+
+\amzsub{Playing the heuristics against each other}
+{\footnotesize\color{ink}To measure the quality of the chosen moves, three complete games were played at depth 2
+with alpha-beta, alternating colours. The second player won all three games: $H_2$ beat $H_1$ in 84 plies, $H_1$
+beat $H_2$ in 76 plies, and $H_1$ beat $H_3$ in 85 plies. Two conclusions are safe: the games are long and the board
+closes gradually, and in this small sample the colour matters more than the heuristic. A larger match is listed as
+future work.}
+
+\vspace{6pt}
+\amztab{Head-to-head games at depth 2 (alpha-beta, restrict ordering).}{docs/tables/tab_games.tex}
+
+\vspace{6pt}
+\amzfig{0.45\textwidth}{fig_games.png}{Legal moves per ply in the three heuristic matches.}
+
+\clearpage

@@ -1,0 +1,178 @@
+\clearpage
+% ================================================================ 7
+\amzband{7}{Analysis and Discussion}{Why the numbers look the way they do, and what the program still cannot do.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
+\amzcard{WHY ALPHA-BETA HELPS SO MUCH HERE}{Two thousand children, one good move}{%
+The branching factor of Amazons is between one and two thousand, so a plain depth-2 search costs millions of
+nodes. Alpha-beta with a reasonable move order visits $O(b^{d/2})$ nodes instead of $O(b^d)$ \cite{knuth}, and the
+measurements show exactly that: 8463 nodes instead of 4,309,329 at the start, a factor of about 500.
+
+Most moves are clearly worse than the best one found early, so once a good move is known the remaining subtrees are
+cut after their first reply.}{5.2cm} &
+\amzcard{WHY THE TWO HEURISTICS DIFFER IN SPEED}{Cheap scores cut less}{%
+The cost per node and the number of nodes pull in opposite directions. $H_1$ is expensive per leaf, a flood fill
+over the whole board, but produces coarse integer scores with many ties, and ties make alpha-beta cut early: when a
+reply scores exactly the same as the current best, the window closes.
+
+$H_2$ is cheap per leaf but produces scores that differ slightly between similar moves, so the window rarely closes
+and the search explores more nodes (116\,318 against 8463). The total time still favours $H_2$ at depth 2
+(1.33\,s against 1.48\,s) because its per-leaf cost is twenty times smaller.}{5.2cm} \\
+\end{tabularx}
+
+\vspace{8pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
+\amzcard{QUALITY OF THE CHOSEN MOVES}{Neither heuristic dominates}{%
+The two heuristics choose different moves in the opening, and both choices are defensible: $H_1$ plays to the
+centre, $H_2$ plays to restrict the opponent. The games show that neither dominates: each won once with the same
+colour advantage, and $H_1$ beat the combined $H_3$.
+
+A plausible explanation is that $H_3$ adds the two scores without any weighting, so a large territory difference can
+hide a dangerous loss of mobility. A weighted combination, or a trained weight, is the obvious next
+experiment.}{4.4cm} &
+\amzcard{LIMITATIONS}{What this program cannot do}{%
+\begin{amzlist}
+\item \textbf{Depth.} Two plies is shallow: the program sees immediate replies but not long-term traps. This is a
+direct consequence of searching in pure Python.
+\item \textbf{No transposition table.} Different move orders reach the same position, and the program searches it
+again.
+\item \textbf{No endgame solver.} In the last plies the branching factor collapses and a full search would be
+possible \cite{snatzke}, but the program keeps the same fixed-depth search.
+\item \textbf{Small game sample.} Three games show that the heuristics play differently, not enough to rank them
+statistically.
+\end{amzlist}}{4.4cm} \\
+\end{tabularx}
+
+\clearpage
+
+% ================================================================ 8
+\amzband{8}{Conclusion and Future Work}{What was delivered, what was learned, and what comes next.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
+\amzcard{WHAT WAS DELIVERED}{One player, every configuration reported}{%
+The project delivers a complete, playable Amazons player with a browser GUI, a terminal interface, a benchmark
+runner and a test suite.
+
+It implements minimax and alpha-beta search, three evaluation functions and three move-ordering modes, and it
+reports every configuration separately with measured node counts and times.}{4.2cm} &
+\amzcard{WHAT WAS LEARNED}{Three findings}{%
+\begin{amzlist}
+\item Alpha-beta reduces the searched tree by a factor of about 500 at depth 2.
+\item A territory flood fill and a mobility count choose genuinely different moves, and cost their time in
+different places.
+\item A fixed-depth Python search can afford two plies in the opening.
+\end{amzlist}}{4.2cm} \\
+\end{tabularx}
+
+\amzsub{Future work, in order of expected value}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{6pt}}X@{\hspace{6pt}}X@{}}
+\amzcard{1}{Transposition table}{%
+Zobrist hashing, so that positions reached by different move orders are not searched again.}{2.6cm} &
+\amzcard{2}{Endgame solver}{%
+Switch to full search when the branching factor falls below a threshold.}{2.6cm} &
+\amzcard{3}{Tuned weights}{%
+Weighted $H_3$, and a larger match to compare the heuristics properly.}{2.6cm} \\
+\end{tabularx}
+
+\vspace{6pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{6pt}}X@{}}
+\amzcard{4}{Deeper search}{%
+Iterative deepening with aspiration windows, and a portable rewrite of the move generator (for example in C) to
+reach depth four or five.}{2.4cm} &
+\amzcard{5}{Monte-Carlo comparison}{%
+Monte-Carlo tree search as a comparison, following Browne et al.\ \cite{browne} and Kloetzer, Iida and Bouzy
+\cite{kloetzer-mc}.}{2.4cm} \\
+\end{tabularx}
+
+\clearpage
+
+% ================================================================ A
+\amzbandapp{A}{How the report maps to the marking scheme}{Where each required item is covered.}
+
+\noindent
+\begin{tabular}{p{7.2cm}p{6.4cm}}
+\arrayrulecolor{rulegrey}\hline
+\rowcolor{ink}{\color{white}\sffamily\bfseries Marking item} & {\color{white}\sffamily\bfseries Where it is covered} \\
+\hline
+\rowcolor{sand}Report (problem, literature, references, diagrams) & Sections 1--3, Figures 1--3, references \\
+Representation of states, actions, state space & Section 2, Table 1 \\
+\rowcolor{sand}Design of heuristic 1 & Section 4.1 \\
+Design of heuristic 2 & Section 4.2 \\
+\rowcolor{sand}Minimax with heuristic 1 & Section 5.2, Table 2 \\
+Minimax with heuristic 2 & Section 5.2, Table 3 \\
+\rowcolor{sand}Alpha-beta once for each heuristic & Section 5.3, Tables 2 and 3 \\
+Discussion and analysis & Section 7 \\
+\rowcolor{sand}Implementation and GUI & Section 3.3, Section 6, Appendix B \\
+\hline
+\end{tabular}
+
+\vspace{10pt}
+{\footnotesize\color{muted}Section numbers in this table follow the original section order: 2 representation, 3
+system design, 4 heuristics, 5 algorithms, 6 experiments, 7 discussion.}
+
+\vspace{14pt}
+% ================================================================ B
+\amzbandapp{B}{How to run the program}{Four commands, no installation beyond the standard library.}
+
+\begin{amzcode}
+\begin{verbatim}
+python3 -m amazons.gui              # browser GUI on http://localhost:8000
+python3 -m amazons.play             # terminal game
+python3 -m unittest discover -s tests
+python3 experiments/run_experiments.py --suite all --budget 100
+python3 experiments/make_figures.py
+\end{verbatim}
+\end{amzcode}
+
+{\footnotesize\color{ink}The program needs Python 3.8 or newer; the game, the search and the GUI use only the
+standard library. \code{matplotlib} is needed only for the plots. The source files are listed in \code{README.md}.}
+
+\clearpage
+
+% ================================================================ references
+\amzbandplain{References}{Six sources, each discussed in Section 1.3 and used in the design.}
+
+\begin{thebibliography}{9}
+\sloppy
+\setlength{\emergencystretch}{2em}
+\footnotesize
+\bibitem{snatzke} R.~Snatzke, ``New results of exhaustive search in the game
+Amazons,'' \emph{Theoretical Computer Science}, 2004.
+doi:10.1016/j.tcs.2002.10.005.
+\url{https://doi.org/10.1016/j.tcs.2002.10.005}
+
+\bibitem{kloetzer-endgames} J.~Kloetzer and B.~Bouzy, ``Playing Amazons
+endgames,'' \emph{ICGA Journal}, vol.~32, no.~3, 2009.
+\url{https://helios2.mi.parisdescartes.fr/~bouzy/publications/Kloetzer-AmazonsEndgames-ICGAJournal-Sep2009.pdf}
+
+\bibitem{kloetzer-solvers} J.~Kloetzer, H.~Iida and B.~Bouzy, ``A comparative
+study of solvers in Amazons endgames,'' in \emph{Proc. IEEE Symposium on
+Computational Intelligence and Games (CIG)}, 2008.
+doi:10.1109/CIG.2008.5035665.
+\url{https://doi.org/10.1109/CIG.2008.5035665}
+
+\bibitem{kloetzer-mc} J.~Kloetzer, H.~Iida and B.~Bouzy, ``The Monte-Carlo
+approach in Amazons,'' in \emph{Proc. Computer Games Workshop (CGW)}, 2007.
+\url{https://helios2.mi.parisdescartes.fr/~Bouzy/publications/KIB-MCAmazons-CGW07.pdf}
+
+\bibitem{knuth} D.~E. Knuth and R.~W. Moore, ``An analysis of alpha-beta
+pruning,'' \emph{Artificial Intelligence}, vol.~6, no.~4, pp.~293--326, 1975.
+doi:10.1016/0004-3702(75)90019-3.
+\url{https://doi.org/10.1016/0004-3702(75)90019-3}
+
+\bibitem{browne} C.~B. Browne, E.~Powley, D.~Whitehouse, S.~M. Lucas,
+P.~I. Cowling, P.~Rohlfshagen, S.~Tavener, D.~Perez, S.~Samothrakis and
+S.~Colton, ``A survey of Monte Carlo tree search methods,''
+\emph{IEEE Transactions on Computational Intelligence and AI in Games},
+vol.~4, no.~1, pp.~1--43, 2012.
+doi:10.1109/TCIAIG.2012.2186810.
+\url{https://doi.org/10.1109/TCIAIG.2012.2186810}
+\end{thebibliography}
+
+\end{document}

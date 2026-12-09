@@ -1,0 +1,229 @@
+% ===========================================================================
+%  Game of the Amazons - plain-language documentation
+%  AI310 & CS361, Project 7
+% ===========================================================================
+\input{docs/report_style.tex}
+
+\begin{document}
+
+\amzdoctitle{AI310 \& CS361 \;·\; PROJECT 7 \;·\; USER MANUAL}{Game of the Amazons}{plain-language documentation}
+
+\amzbox{This document explains the program in everyday language: what it does, how to use it, and how each
+part works. The formal report (\code{report.pdf}) has the theory, the experiments and the references; this file
+is the user manual.}
+
+\vspace{14pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{100}{squares on the board} &
+\amzstat{4}{amazons each} &
+\amzstat{2176}{legal moves at the start} &
+\amzstat{1}{intelligent player} \\
+\end{tabularx}
+
+\vspace{10pt}
+\amzfig{0.52\textwidth}{fig_turn.png}{One turn: the amazon on d1 moves to d4, then shoots an arrow from d4 to f5.
+The arrow square is blocked for the rest of the game.}
+
+\clearpage
+
+% ================================================================ 1
+\amzbandx{DOCUMENTATION}{1}{What the program does}{It plays the Game of the Amazons against you, one move at a time.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{THE BOARD}{Ten by ten}{%
+The board is 10 by 10 squares. You have four amazons (white circles), the computer has four (black circles).}{0pt} &
+\amzcard{A TURN}{Move, then shoot}{%
+On your turn you do two things: move one amazon like a chess queen, then shoot an arrow from the square the amazon
+landed on, also like a queen.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{THE ARROW}{Blocked for ever}{%
+The arrow stays on the board for ever. That square is blocked.}{0pt} &
+\amzcard{LOSING}{No moves, no game}{%
+If you cannot move any amazon, you lose.}{0pt} \\
+\end{tabularx}
+
+\vspace{9pt}
+\amzbox{The computer is the intelligent player. It thinks about your possible replies and picks the move that looks
+best according to a scoring rule (the ``heuristic''). You choose which scoring rule it uses and how far ahead it
+looks.}
+
+
+
+% ================================================================ 2
+\amzbandx{DOCUMENTATION}{2}{How to start it}{Two commands: a board in the browser, or the same game in the terminal.}
+
+\amzsub{In the browser}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{}}
+\amzbox{Open a terminal in the project folder and type \code{python3 -m amazons.gui}. Then open
+\code{http://localhost:8000} in a browser. Everything happens on that page.}
+\end{tabularx}
+
+\vspace{6pt}
+\begin{amzcode}
+\begin{verbatim}
+python3 -m amazons.gui
+\end{verbatim}
+\end{amzcode}
+
+\amzsub{In the terminal}
+\amzbox{If you prefer the terminal, start a game with the command below. Moves are typed as three squares, for
+example \code{d1-d4/f5} (amazon from d1 to d4, arrow to f5).}
+
+\vspace{6pt}
+\begin{amzcode}
+\begin{verbatim}
+python3 -m amazons.play --human white --heuristic territory --depth 2
+\end{verbatim}
+\end{amzcode}
+
+
+
+% ================================================================ 3
+\amzbandx{DOCUMENTATION}{3}{The screen}{A board on the left, four panels on the right.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{GAME SETTINGS}{What you decide before the first move}{%
+You choose your side, the algorithm (minimax with or without alpha-beta), the heuristic (H1 territory, H2
+mobility, H3 combined, or none), the search depth and an optional time limit. Then press \emph{New game}.}{0pt} &
+\amzcard{STATUS}{Whose turn it is}{%
+The panel says whose turn it is, or who won.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{STATISTICS}{What the search did}{%
+After every computer move: the algorithm, the heuristic, the depth it finished, how many positions it looked at
+(nodes), how many branches it cut, how many times it scored a position, how long it took, the score it gave the
+position and the move it chose.}{0pt} &
+\amzcard{MOVE LOG}{Every move, in order}{%
+Every move of the game is listed in the order it was played.}{0pt} \\
+\end{tabularx}
+
+\vspace{9pt}
+\amzbox{\textbf{To move:} click one of your amazons (it gets a blue border and its legal destinations get blue
+dots), click a destination (the legal arrow squares get blue dots), then click the arrow square. The computer
+replies immediately.}
+
+
+
+% ================================================================ 4
+\amzbandx{DOCUMENTATION}{4}{How the computer chooses a move}{Three ideas, in order: generate the moves, look ahead, skip what cannot matter.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{3pt}}X@{\hspace{3pt}}X@{\hspace{3pt}}X@{\hspace{3pt}}X@{}}
+\amzstep{1 GENERATE}{every legal move} & {\color{accent}\sffamily\bfseries $\rightarrow$} &
+\amzstep{2 LOOK AHEAD}{minimax to depth} & {\color{accent}\sffamily\bfseries $\rightarrow$} &
+\amzstep{3 SKIP}{alpha-beta pruning} \\
+\end{tabularx}
+
+\vspace{10pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{GENERATE THE MOVES}{Every empty square is a destination}{%
+For every amazon, walk in the eight queen directions until something blocks you. Every empty square is a
+destination. From each destination, walk the eight directions again to find the arrow squares. The starting
+position has 2176 legal moves, so this list is long.}{0pt} &
+\amzcard{LOOK AHEAD (MINIMAX)}{Assume the opponent answers with their best move}{%
+Try a move, try every reply, try your best answer, and so on down to the depth you chose. At the bottom, score the
+position with the heuristic. A position where you have more space is good for you, so you pick the move with the
+highest score and the opponent is assumed to pick the lowest.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{}}
+\amzcard{SKIP USELESS BRANCHES (ALPHA-BETA)}{The same answer, far fewer positions}{%
+While searching, the program keeps two numbers: the best score it can already guarantee, and the best the opponent
+can guarantee. If a branch cannot possibly beat those numbers, it is skipped. The answer is exactly the same as
+plain minimax, but far fewer positions are visited. On the starting position at depth 2, plain minimax would look
+at 4,309,329 positions; alpha-beta looks at 8463.}{0pt}
+\end{tabularx}
+
+\vspace{9pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{4,309,329}{positions, plain minimax} &
+\amzstat{8,463}{positions, alpha-beta} &
+\amzstat{2}{plies, starting position} \\
+\end{tabularx}
+
+
+
+% ================================================================ 5
+\amzbandx{DOCUMENTATION}{5}{The scoring rules (heuristics)}{Two required rules, one extension, and one deliberately empty mode.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{H1 \;·\; TERRITORY (BFS)}{Reachable squares}{%
+Count the empty squares each side can reach with queen moves, using a breadth-first flood fill from the four
+amazons. Score = your reachable squares minus the opponent's. This matches the aim of the game: own more of the
+board.}{0pt} &
+\amzcard{H2 \;·\; MOBILITY}{Queen moves}{%
+Count how many queen moves each side's amazons have. Score = yours minus the opponent's. A side with many moves is
+free; a side with few is nearly trapped.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{H3 \;·\; COMBINED}{The two added}{%
+H1 plus H2.}{0pt} &
+\amzcard{NONE}{No scoring at all}{%
+Every position that is not a win or a loss scores zero, so the program cannot tell moves apart. This mode exists
+only to show what a search without a heuristic does.}{0pt} \\
+\end{tabularx}
+
+
+
+% ================================================================ 6
+\amzbandx{DOCUMENTATION}{6}{The files}{Seven source files, the experiments, the tests and the documents.}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+\arrayrulecolor{rulegrey}\hline
+\rowcolor{ink}{\color{white}\sffamily\bfseries File} & {\color{white}\sffamily\bfseries What it holds} \\
+\hline
+\texttt{amazons/board.py} & the board, the rules, move generation \\
+\rowcolor{sand}\texttt{amazons/heuristics.py} & H1, H2, H3 \\
+\texttt{amazons/search.py} & minimax, alpha-beta, move ordering \\
+\rowcolor{sand}\texttt{amazons/agent.py} & a player = a search with settings \\
+\texttt{amazons/gui.py} & the browser interface \\
+\rowcolor{sand}\texttt{amazons/play.py} & the terminal interface \\
+\texttt{experiments/} & the scripts that produced the report numbers \\
+\rowcolor{sand}\texttt{tests/} & unit tests \\
+\texttt{docs/} & this document, the report, the study guide \\
+\hline
+\end{tabularx}
+
+
+
+% ================================================================ 7
+\amzbandx{DOCUMENTATION}{7}{If something goes wrong}{Three problems you are likely to hit, and what to do about them.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{THE PAGE DOES NOT OPEN}{Port already in use}{%
+The program prints the address when it starts. Make sure nothing else is using port 8000, or run
+\code{python3 -m amazons.gui --port 8100}.}{0pt} &
+\amzcard{THE COMPUTER TAKES A LONG TIME}{Lower the depth}{%
+Set the depth to 1, or set a time limit (for example 2 seconds). Depth 3 in the opening can take tens of seconds in
+Python.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{}}
+\amzcard{``ILLEGAL MOVE''}{Why the move was refused}{%
+The arrow cannot be shot through a piece, and an amazon cannot jump over anything. The blue dots only show legal
+squares.}{0pt}
+\end{tabularx}
+
+\end{document}

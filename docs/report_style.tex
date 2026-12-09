@@ -103,6 +103,28 @@
   \par\vspace{11pt}}
 
 % subsection label with a thin rule above it
+
+% band with a custom kind label: #1 kind, #2 number, #3 title, #4 summary
+\newcommand{\amzbandx}[4]{%
+  \par\vspace{14pt}%
+  \addcontentsline{toc}{section}{\protect\numberline{#2}#3}%
+  \noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{5pt}%
+    {\color{sand}\sffamily\footnotesize\bfseries PROJECT 7 \;\textbar\; #1 #2}\\[2pt]
+    {\color{white}\sffamily\bfseries\Large #3}\\[4pt]
+    {\color{sand}\sffamily\normalsize #4}\\[5pt]}}%
+  \par\nobreak\vspace{11pt}}
+
+% compact document title block: #1 kicker, #2 title, #3 subtitle
+\newcommand{\amzdoctitle}[3]{%
+  \thispagestyle{empty}%
+  \noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{12pt}%
+    {\color{sand}\sffamily\footnotesize\bfseries #1}\\[8pt]
+    {\color{white}\sffamily\bfseries\fontsize{23}{27}\selectfont #2}\\[7pt]
+    {\color{sand}\sffamily\large #3}\\[12pt]}}%
+  \par\vspace{12pt}}
+
 \newcommand{\amzsub}[1]{%
   \par\vspace{10pt}%
   \noindent{\color{sandline}\hrule height 0.7pt}\vspace{3pt}\par\nobreak

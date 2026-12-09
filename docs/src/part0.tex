@@ -1,0 +1,143 @@
+% ===========================================================================
+%  An Intelligent Game of the Amazons Player
+%  AI310 & CS361, Project 7 - report
+% ===========================================================================
+\input{docs/report_style.tex}
+
+\begin{document}
+
+% ================================================================ title page
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+  \vspace{14pt}%
+  {\color{sand}\sffamily\footnotesize\bfseries AI310 \& CS361 \;·\; ARTIFICIAL INTELLIGENCE \;·\; FALL SEMESTER 1, 2026--2027}\\[10pt]
+  {\color{white}\sffamily\bfseries\fontsize{27}{31}\selectfont An Intelligent Game\\[2pt] of the Amazons Player}\\[9pt]
+  {\color{sand}\sffamily\large using Minimax, Alpha-Beta Pruning and Heuristic Functions}\\[14pt]}}
+
+\vspace{16pt}
+\begin{center}
+\includegraphics[width=7.0cm]{board_title.png}
+\end{center}
+
+\vspace{6pt}
+\begin{center}
+{\color{ink}\sffamily\bfseries\normalsize Capital University}\\[3pt]
+{\color{muted}\footnotesize formerly Helwan University \;·\; Faculty of Computing and Artificial Intelligence}\\[1pt]
+{\color{muted}\footnotesize Mainstream Program \;·\; Computer Science / Artificial Intelligence Departments}\\[10pt]
+{\color{ink}\small A complete player: minimax search, alpha-beta pruning, two heuristic functions and a browser interface.}
+\end{center}
+
+\vspace{34pt}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{6pt}}X@{\hspace{6pt}}X@{}}
+\amzstat{AI310 \& CS361}{course code} &
+\amzstat{Project 7}{assignment} &
+\amzstat{Fall 1, 2026--2027}{semester} \\
+\end{tabularx}
+
+\vspace{10pt}
+\noindent\colorbox{sand}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+  \vspace{6pt}%
+  {\sffamily\footnotesize\bfseries\color{accent}TEAM AND SUBMISSION DETAILS}\\[3pt]
+  {\small\color{ink}Team members, in student-ID order, with the Arabic full name and the handwritten
+  attendance signature, are listed on the official cover sheet that accompanies this report
+  (\texttt{cover\_sheet.docx}).}\\[3pt]
+  {\small\color{ink}Level and section: \underline{\hspace{3.4cm}} \hfill Discussion date: \underline{\hspace{3.4cm}}}
+  \vspace{6pt}}}
+\end{titlepage}
+
+% ================================================================ contents
+\thispagestyle{fancy}
+\amzcontents
+\tableofcontents
+\vspace{14pt}
+\amzbox{How to read this report: every section opens with a one-line summary of what the section does, then
+presents the material in short blocks. Measured numbers are pulled out as cards, and each idea that can carry a
+diagram has one. Every number in Sections 6 and 7 comes from \code{experiments/results/}, produced by
+\code{experiments/run\_experiments.py} on the same machine.}
+
+\vspace{18pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{8}{sections} &
+\amzstat{6}{sources cited} &
+\amzstat{2}{heuristics, applied separately} &
+\amzstat{7}{test positions} \\
+\end{tabularx}
+
+\clearpage
+
+% ================================================================ 1
+\amzband{1}{Introduction and Overview}{What the game is, why a computer finds it hard, and what this project builds.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzcard{THE GAME}{Amazons, 1988}{%
+Two players, a ten by ten board, four amazons each. A turn has two parts: an amazon moves like a chess queen, then
+it shoots an arrow that also flies like a queen. The arrow's square stays blocked for ever. A player with no legal
+move loses.}{4.6cm} &
+\amzcard{WHY IT IS HARD}{Two thousand moves a turn}{%
+The standard starting position has \textbf{2176} legal moves, measured by our generator, and the replies stay in
+the hundreds. The game is about space: arrows remove squares permanently, so the side that controls more of the
+board usually wins. That positional judgement is what a heuristic has to capture.}{4.6cm} &
+\amzcard{WHAT WE BUILT}{One intelligent player}{%
+It represents the board, the moves and the rules correctly; searches with minimax and with alpha-beta pruning;
+evaluates with two heuristic functions, applied and reported separately; and lets a human play through a graphical
+interface that also shows the search statistics.}{4.6cm} \\
+\end{tabularx}
+
+\amzsub{Applications and similar programs}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzcard{CHESS AND CHECKERS ENGINES}{Alpha-beta, at scale}{%
+Chess and checkers engines use alpha-beta search with move ordering and an evaluation function. The ideas in this
+report are the same ones, at a much larger scale.}{3.5cm} &
+\amzcard{AMAZONS PROGRAMS}{Research and games}{%
+Amazons programs exist as research software, as web and mobile games, and as the servers used in computer-games
+tournaments. Their common features are a move generator, a search, an evaluation and a board interface.}{3.5cm} &
+\amzcard{PLANNING AND DECISION SYSTEMS}{Adversarial search}{%
+The same minimax idea applies when an opponent, or an uncertain environment, chooses the next state: security
+games, resource allocation and automated negotiation.}{3.5cm} \\
+\end{tabularx}
+
+\vspace{6pt}
+{\footnotesize\color{ink}Our program follows the same structure as those applications: rules and move generation, a
+search module, an evaluation module and a user interface, kept in separate files so that each part can be tested
+alone.}
+
+\amzsub{Literature review}
+{\footnotesize\color{ink}The Game of the Amazons has a small but solid research literature, mostly concerned with
+the endgame, where the game becomes a solvable combinatorial problem. Six sources were read and are used in the
+design.}
+
+\vspace{6pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{SNATZKE (2004) \cite{snatzke}}{Exhaustive search}{%
+Reports solved endgame positions, showing that when few empty squares remain the game can be decided exactly by
+full search. This is why a heuristic-free minimax mode is kept: in a small endgame the search reaches terminal
+positions and returns a true win or loss, while in the opening it cannot.}{4.0cm} &
+\amzcard{KLOETZER AND BOUZY (2009) \cite{kloetzer-endgames}}{Endgames decide it}{%
+Analyses Amazons endgames with specialised solvers and shows that the endgame is where most tactical decisions are
+settled. That motivates treating the endgame separately in the experiments: as arrows accumulate the branching
+factor collapses, and a fixed-depth search becomes cheap and accurate.}{4.0cm} \\
+\amzcard{KLOETZER, IIDA AND BOUZY (2008) \cite{kloetzer-solvers}}{Territory is the concept}{%
+Compares several endgame solvers and discusses the cost of evaluating territory. Their conclusion, that territory
+is the natural evaluation concept in Amazons, is the direct basis of the first heuristic.}{3.7cm} &
+\amzcard{KLOETZER, IIDA AND BOUZY (2007) \cite{kloetzer-mc}}{Monte-Carlo instead}{%
+Applies Monte-Carlo evaluation to Amazons. It avoids a hand-written evaluation but needs many random playouts, and
+with more than a thousand moves per turn that is expensive in Python. Hence alpha-beta with an explicit heuristic
+here, and Monte-Carlo listed as future work.}{3.7cm} \\
+\amzcard{KNUTH AND MOORE (1975) \cite{knuth}}{Why pruning is exact}{%
+The classical analysis of alpha-beta: which branches can be cut, why the result is identical to minimax, and why
+move ordering determines how much is saved. Our implementation and our ordering experiments follow that
+analysis.}{3.7cm} &
+\amzcard{BROWNE ET AL.\ (2012) \cite{browne}}{The other family}{%
+Surveys Monte-Carlo tree search. It needs no heuristic but a huge number of simulated games, whereas alpha-beta
+with a good heuristic needs relatively few nodes, which is what the measurements in Section 6 show.}{3.7cm} \\
+\end{tabularx}
+
+\clearpage

@@ -1,0 +1,173 @@
+% ================================================================ 2
+\amzband{2}{Representation of States, Actions and the State Space}{What the program stores, what one move is, and how large the game really is.}
+
+\noindent
+\begin{minipage}[t]{0.40\textwidth}
+\vspace{0pt}
+\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{fig_turn.png}
+\par\vspace{2pt}
+\amzfigcaphere{One turn: the amazon on d1 moves to d4, then shoots an arrow from d4 to f5. The arrow square is blocked for the rest of the game.}
+\end{minipage}\end{minipage}\hfill
+\begin{minipage}[t]{0.57\textwidth}
+\vspace{0pt}
+\amzcard{STATE}{Two things, and a counter}{%
+The contents of the 100 squares, and the side whose turn it is. Each square holds one of four values: empty, a
+white amazon, a black amazon, or an arrow.}{3.0cm}
+
+\vspace{6pt}
+\amzcard{ACTION}{A triple, stored as one integer}{%
+\emph{(from, to, arrow)}. Every square on the amazon's path and on the arrow's path must be empty; the one
+exception is the amazon's own starting square, which is empty once it has left and can therefore receive the
+arrow.}{3.0cm}
+\end{minipage}
+
+\vspace{8pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{100}{squares, one byte each} &
+\amzstat{4}{values per square} &
+\amzstat{2176}{legal moves at the start} &
+\amzstat{$\approx$1000}{replies to each of them} \\
+\end{tabularx}
+
+\vspace{8pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{HOW IT IS STORED}{Cheap to copy, cheap to compare}{%
+The board is a \code{bytearray} of 100 small integers (0--3), and the two amazon lists are kept beside it so that
+move generation never has to scan the whole board (\code{amazons/board.py}, class \code{Board}). A move is packed
+into a single integer, \code{from*10000 + to*100 + arrow}, so moves are cheap to store, sort and compare. The state
+also carries the move counter (ply), which the search uses to score a mate sooner rather than later.}{3.5cm} &
+\amzcard{THE STATE SPACE}{Billions of nodes, three plies deep}{%
+The starting position alone has 2176 legal moves, and each of those has on the order of a thousand replies, so a
+complete three-ply tree already contains billions of nodes. The game also lasts: in our self-play games the board
+only became closed after 76--85 plies. Exhaustive search is therefore impossible except in the endgame, which is
+exactly the regime studied by Snatzke \cite{snatzke} and by Kloetzer and Bouzy \cite{kloetzer-endgames}.}{3.5cm} \\
+\end{tabularx}
+
+\amzsub{The seven test positions}
+{\footnotesize\color{ink}All experiments run on the same seven positions, taken from one self-play game. They cover
+the opening, the middle game and a nearly closed endgame, and the table shows how fast the number of legal moves
+falls as arrows accumulate.}
+
+\vspace{5pt}
+\amztab{The seven test positions, taken from one self-play game.}{docs/tables/tab_space.tex}
+
+\clearpage
+
+% ================================================================ 3
+\amzband{3}{Proposed Solution and System Design}{Five things the player can do, four layers inside the program, and the browser interface.}
+
+\amzsub{Main functionalities}
+
+\noindent
+\begin{minipage}[t]{0.50\textwidth}
+\vspace{0pt}
+\amzcard{FIVE THINGS THE PLAYER CAN DO}{From the user's side}{%
+\begin{amzlist}
+\item choose the settings: side, algorithm, heuristic, depth;
+\item make a move by clicking an amazon, a destination and an arrow square;
+\item watch the program reply;
+\item read the statistics of every program move: nodes, time, score, chosen move;
+\item undo, or start a new game.
+\end{amzlist}}{5.4cm}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{usecase.png}
+\par\vspace{2pt}
+\amzfigcaphere{Use-case diagram: what the human player can do with the program.}
+\end{minipage}\end{minipage}
+
+\amzsub{Architecture}
+{\footnotesize\color{ink}Four layers, so that the rules can be tested without any search and the search can be
+benchmarked without any interface.}
+
+\vspace{5pt}
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.96\textwidth]{block.png}
+\par\vspace{2pt}
+\amzfigcaphere{Block diagram of the system.}
+\end{minipage}
+
+\vspace{4pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzcard{INTERFACE}{Browser or terminal}{%
+Only collects input and displays output.}{2.9cm} &
+\amzcard{CONTROLLER}{Owns the board}{%
+Applies moves and decides when the game is over.}{2.9cm} &
+\amzcard{AGENT}{Holds the settings}{%
+Which algorithm, which heuristic, how deep, how long.}{2.9cm} &
+\amzcard{SEARCH}{Generates, orders, recurses}{%
+Calls the heuristics at the leaves.}{2.9cm} \\
+\end{tabularx}
+
+\amzsub{Graphical user interface}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{A PAGE, NOT A LIBRARY}{Served by the program itself}{%
+\code{python3 -m amazons.gui} serves one web page, so no extra library has to be installed. The left side is the
+10$\times$10 board; the right side has the settings panel, the status line, the statistics panel and the move
+log.}{3.6cm} &
+\amzcard{HOW A MOVE IS ENTERED}{Three clicks}{%
+Clicking an amazon highlights its legal destinations; clicking a destination highlights every legal arrow square;
+clicking an arrow sends the move and the program answers with its own move and its statistics. This satisfies the
+requirement of a basic GUI for entering the choices and showing the results.}{3.6cm} \\
+\end{tabularx}
+
+\clearpage
+
+% ================================================================ 4
+\amzband{4}{Design of the Heuristic Functions}{Three scoring rules, all read from the point of view of the side to move.}
+
+{\footnotesize\color{ink}All three evaluation functions are computed from the point of view of the side to move and
+return a single number: positive means the side to move is better off.}
+
+\vspace{9pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
+\amzcard{HEURISTIC 1 \;\textbar\; TERRITORY}{Breadth-first flood fill}{%
+Start a breadth-first search from the four amazons. From every reached square, expand along the eight queen
+directions until a piece or an arrow blocks the ray; every empty square reached is counted once.
+
+\[H_1(s) = |\mathrm{Reach}(\text{white})| - |\mathrm{Reach}(\text{black})|\]
+
+This is the ``distance-based flood-fill / BFS'' territory evaluation asked for in the project description. It is
+cheap (at most a few hundred ray steps), it changes smoothly as pieces move, and it captures the real objective of
+the game.
+
+\textbf{Weakness:} it ignores how the territory is connected. A side can have many reachable squares that are all
+cut off from each other, and it does not notice that the opponent is about to be trapped.}{7.6cm} &
+\amzcard{HEURISTIC 2 \;\textbar\; MOBILITY}{Queen moves available}{%
+Count how many queen moves each side's amazons have, ignoring the arrow step.
+
+\[H_2(s) = \mathrm{Mob}(\text{white}) - \mathrm{Mob}(\text{black})\]
+
+$\mathrm{Mob}$ sums, over the four amazons, the number of empty squares reachable in one queen move. Mobility is
+the classical game-playing heuristic: a side with many options can keep the initiative, a side with few options is
+close to being trapped. It is cheaper than $H_1$ because it stops at the first blocker in each direction and never
+marks squares.
+
+\textbf{Weakness:} it measures freedom of movement, not space, and in Amazons a side can have plenty of moves
+inside a small region.}{7.6cm} \\
+\end{tabularx}
+
+\vspace{8pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
+\amzcard{HEURISTIC 3 \;\textbar\; COMBINED (EXTENSION)}{The two signals added}{%
+$H_3(s) = H_1(s) + H_2(s)$. The two terms are of the same order of magnitude (both count squares, roughly 0--100
+for territory and 0--60 for mobility), so no rescaling is needed. $H_3$ is not required by the project; it is
+included because the comparison in Section 7 shows what each signal contributes.}{3.6cm} &
+\amzcard{PARAMETERS}{Nothing learned}{%
+The heuristics have no learned weights, which makes them easy to explain in the viva: $H_1$ is a plain count of
+reachable squares, $H_2$ a plain count of queen moves, $H_3$ their sum. The only numerical parameters are the
+search depth (1--3 in the experiments, chosen by the user in the GUI), the optional time limit, and the ordering
+weights described in Section 5.}{3.6cm} \\
+\end{tabularx}
+
+\clearpage

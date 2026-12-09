@@ -1,0 +1,232 @@
+% ===========================================================================
+%  Game of the Amazons - study guide for the viva
+%  AI310 & CS361, Project 7
+% ===========================================================================
+\input{docs/report_style.tex}
+
+\begin{document}
+
+\amzdoctitle{AI310 \& CS361 \;·\; PROJECT 7 \;·\; STUDY GUIDE}{Game of the Amazons}{study guide for the viva}
+
+\amzbox{Everything you need to explain the project out loud, plus the questions a marker is likely to ask. Read
+sections 1--4 the night before; practise section 5 with the code open.}
+
+\vspace{14pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{30 s}{the summary to memorise} &
+\amzstat{5}{things the marker asks} &
+\amzstat{9}{likely questions} &
+\amzstat{2}{heuristics, required} \\
+\end{tabularx}
+
+% ================================================================ 1
+\amzbandx{STUDY GUIDE}{1}{The thirty-second summary}{If you only have half a minute, say this.}
+
+\amzbox{The program plays the Game of the Amazons on a 10$\times$10 board. It is one intelligent player; a human
+plays the other side. For every move it generates all legal moves, searches ahead with minimax, uses alpha-beta
+pruning to skip branches that cannot change the answer, and scores the leaves with a heuristic. Two heuristics are
+required and both are implemented: H1 counts territory with a BFS flood fill, H2 counts mobility. A third, H3, adds
+them. The GUI lets you pick the algorithm, the heuristic and the depth, and shows the statistics of every computer
+move.}
+
+% ================================================================ 2
+\amzbandx{STUDY GUIDE}{2}{The rules you must be able to state}{Five facts, no hesitation.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{THE BOARD}{Ten by ten, four each}{%
+10$\times$10 board, four amazons each.}{0pt} &
+\amzcard{A TURN}{Move, then shoot}{%
+A turn: move one amazon like a queen (row, column, diagonal, no jumping), then shoot an arrow from the new square,
+also like a queen.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{THE ARROW}{Blocked for ever}{%
+The arrow blocks that square for ever. Amazons cannot pass through arrows or other amazons.}{0pt} &
+\amzcard{LOSING}{No moves, no game}{%
+You lose if you cannot move any amazon.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{}}
+\amzcard{THE STARTING POSITION}{2176 legal moves}{%
+The standard starting position has 2176 legal moves (the program measures this; it is the first line of Table 1 in
+the report).}{0pt}
+\end{tabularx}
+
+% ================================================================ 3
+\amzbandx{STUDY GUIDE}{3}{The five things the marker will ask about}{State, the two heuristics, minimax, alpha-beta.}
+
+\amzsub{State, action, state space}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzcard{STATE}{The board and whose turn}{%
+The contents of the 100 squares plus whose turn it is. In the code a \code{Board} holds \code{cells} (a bytearray
+of 100 numbers: 0 empty, 1 white, 2 black, 3 arrow), \code{to\_move}, and the list of the four amazon squares per
+side.}{0pt} &
+\amzcard{ACTION}{A triple, one integer}{%
+A triple (from, to, arrow), stored as one integer \code{from*10000 + to*100 + arrow}.}{0pt} &
+\amzcard{STATE SPACE}{Far too big to search}{%
+Huge. 2176 moves at the start, roughly a thousand replies each, games of 70--90 plies. Full search is impossible
+except in the endgame.}{0pt} \\
+\end{tabularx}
+
+\amzsub{Heuristic 1: territory}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{H1 \;·\; WHAT IT DOES}{Breadth-first flood fill}{%
+Start a BFS from the four amazons. Expand along the eight queen directions, stop each ray at the first piece or
+arrow, mark every empty square reached. The score is white reachable minus black reachable.}{0pt} &
+\amzcard{H1 \;·\; WHY, AND WHERE IT FAILS}{Own the space}{%
+Why it is sensible: in Amazons you win by owning space. Why it is not perfect: it ignores whether the space is
+connected and whether you are about to be trapped.}{0pt} \\
+\end{tabularx}
+
+\amzsub{Heuristic 2: mobility}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{H2 \;·\; WHAT IT DOES}{Count the queen moves}{%
+Count the queen destinations of each side's amazons (no arrows), subtract.}{0pt} &
+\amzcard{H2 \;·\; WHY, AND WHERE IT FAILS}{Freedom to move}{%
+Why: a side with no moves loses, so freedom of movement matters. Weakness: it does not measure how much board you
+own; a side can have many moves inside a small cage.}{0pt} \\
+\end{tabularx}
+
+\amzsub{Minimax}
+\amzbox{Both sides play perfectly. You maximise, the opponent minimises. The code is negamax: each node returns a
+score from the point of view of the side to move, and the parent negates it. Terminal positions return
+$-$MATE + ply, so a win in one move beats a win in five. At the depth limit the heuristic scores the position. With
+pruning off, this is ``minimax without alpha-beta''.}
+
+\amzsub{Alpha-beta}
+\amzbox{Keep a window [$\alpha$, $\beta$]. $\alpha$ is the best the maximiser already has, $\beta$ the best the
+minimiser already has. If a node proves its value is worse than $\alpha$ (for the maximiser) or better than
+$\beta$ (for the minimiser), the rest of its children are skipped. The result is identical to minimax. The gain
+depends on move order: examining the best move first gives the biggest cut.}
+
+\vspace{8pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{4,309,329}{nodes, plain minimax} &
+\amzstat{8,463}{nodes, alpha-beta} &
+\amzstat{2}{plies, starting position} \\
+\end{tabularx}
+
+% ================================================================ 4
+\amzbandx{STUDY GUIDE}{4}{Numbers to remember}{Every one of these is measured by the code in the repository.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{2176}{legal moves at the start} &
+\amzstat{849}{after 10 plies} &
+\amzstat{569}{after 20 plies} &
+\amzstat{8463}{nodes, alpha-beta} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{1.48\,s}{H1 at depth 2} &
+\amzstat{116,318}{nodes, H2 at depth 2} &
+\amzstat{1.33\,s}{H2 at depth 2} &
+\amzstat{796}{plain minimax, p50} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzstat{270}{alpha-beta, p50} &
+\amzstat{76--85}{plies per game} &
+\amzstat{20\,s}{per game at depth 2} \\
+\end{tabularx}
+
+% ================================================================ 5
+\amzbandx{STUDY GUIDE}{5}{Likely viva questions and short answers}{Nine questions, answered the way you should answer them out loud.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{QUESTION}{Why is the branching factor a problem?}{%
+Because every turn has up to $\sim$2176 moves and each of those has hundreds of replies. Two plies is already
+millions of nodes; five plies is impossible.}{0pt} &
+\amzcard{QUESTION}{Why does alpha-beta not change the answer?}{%
+It only skips branches that provably cannot affect the root value: a branch that is already worse than a value the
+parent can guarantee elsewhere.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{QUESTION}{Which heuristic is better?}{%
+They trade off. H1 prunes better (fewer nodes) but costs more per node; H2 is cheap per node but explores more
+nodes. In our three games neither dominated: each won once with the same colour, and H1 beat the combined H3.}{0pt} &
+\amzcard{QUESTION}{Why does H3 not beat both?}{%
+It simply adds two scores, so a large territory difference can hide a mobility problem. Weighting the terms is
+future work.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{QUESTION}{Why is depth 2 so slow in Python?}{%
+Move generation is a Python loop over about a thousand moves per node, and the territory heuristic is a flood fill
+per leaf. A C implementation would be 50--100 times faster.}{0pt} &
+\amzcard{QUESTION}{How do you know the move generator is correct?}{%
+Unit tests check the starting count (2176), that make/unmake restores the board exactly, that an arrow cannot be
+shot through a piece, that the amazon's own starting square can receive the arrow, and that a side with no moves is
+detected as a loss.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{QUESTION}{What happens if the search runs out of time?}{%
+The searcher uses iterative deepening: it keeps the best move from the last depth that finished, and the timeout is
+raised as an exception that is caught at the root. Every \code{make} is paired with \code{unmake} in a
+\code{finally} block, so the board is never left in a broken state.}{0pt} &
+\amzcard{QUESTION}{Where is the GUI?}{%
+\code{amazons/gui.py} serves one HTML page with a small Python HTTP server, so it needs no extra packages. It sends
+the board as JSON and receives the human move and the computer's reply.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{}}
+\amzcard{QUESTION}{Why not Monte-Carlo tree search?}{%
+It is a good alternative but needs thousands of random playouts per move, and each playout needs move generation,
+which is the expensive part here. It is listed as future work with a reference.}{0pt}
+\end{tabularx}
+
+% ================================================================ 6
+\amzbandx{STUDY GUIDE}{6}{If you are asked to change something live}{Four changes, and the exact place in the code.}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{THE HEURISTIC}{One dictionary}{%
+\code{amazons/heuristics.py}, the \code{EVALUATORS} dictionary.}{0pt} &
+\amzcard{THE ORDERING}{Three modes}{%
+\code{amazons/search.py}, \code{\_order}, modes \code{static}, \code{restrict}, \code{history}.}{0pt} \\
+\end{tabularx}
+
+\vspace{7pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{}}
+\amzcard{THE DEPTH}{GUI or flag}{%
+The GUI settings, or \code{--depth} in \code{amazons.play}.}{0pt} &
+\amzcard{THE TIME LIMIT}{GUI or flag}{%
+The GUI field, or \code{--time} in \code{amazons.play}.}{0pt} \\
+\end{tabularx}
+
+% ================================================================ 7
+\amzbandx{STUDY GUIDE}{7}{One-paragraph honest self-criticism}{Say this before the marker says it for you.}
+
+\amzbox{The search is shallow (two plies) because the code is pure Python; there is no transposition table, so
+positions reached by different move orders are searched again; the endgame could be solved exactly but the program
+keeps using the same fixed-depth search; and the heuristic comparison rests on three games, which is enough to show
+a difference but not to rank the heuristics statistically.}
+
+\end{document}
