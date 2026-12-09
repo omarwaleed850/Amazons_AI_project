@@ -1,0 +1,170 @@
+% Design study for the Amazons report: title page + one dense content page.
+% Two pages only, to show the direction before any full rebuild.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.0cm,top=2.2cm,bottom=2.0cm]{geometry}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{color}
+
+\definecolor{ink}{RGB}{27,42,65}
+\definecolor{accent}{RGB}{166,98,42}
+\definecolor{sand}{RGB}{244,236,222}
+\definecolor{sandline}{RGB}{214,197,168}
+\definecolor{muted}{RGB}{96,96,96}
+\definecolor{rulegrey}{RGB}{203,196,184}
+
+\graphicspath{{../../figures/}{figures/}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% ---------------------------------------------------------------- helpers
+% a filled panel of fixed height: #1 background, #2 height, #3 content
+\newcommand{\panel}[3]{%
+  \colorbox{#1}{\parbox[t][#2][t]{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright #3}}}
+
+% section band: #1 number, #2 title, #3 one-line summary
+\newcommand{\band}[3]{%
+  \noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{7pt}%
+    {\color{sand}\sffamily\footnotesize\bfseries PROJECT 7 \;\textbar\; SECTION #1}\\[3pt]
+    {\color{white}\sffamily\bfseries\Large #2}\\[5pt]
+    {\color{sand}\sffamily\normalsize #3}\\[7pt]}}}
+
+% a small uppercase label
+\newcommand{\lbl}[1]{{\sffamily\footnotesize\bfseries\color{accent}#1}}
+
+% lead-in block: bold lead-in then two lines of detail
+\newcommand{\lead}[2]{{\sffamily\bfseries\color{ink}#1}\enspace{\small\color{ink}#2}\par}
+
+% a panel that grows with its content: #1 background, #2 content
+\newcommand{\panelnat}[2]{%
+  \colorbox{#1}{\parbox[t]{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright #2}}}
+
+% stat card: #1 big number, #2 caption
+\newcommand{\statcard}[2]{%
+  \colorbox{sand}{\parbox[t][1.85cm][c]{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \centering{\sffamily\bfseries\LARGE\color{ink}#1}\par\vspace{2pt}%
+    {\sffamily\footnotesize\color{muted}#2}\par}}}
+
+% pipeline step: #1 label, #2 detail
+\newcommand{\step}[2]{%
+  \colorbox{sand}{\parbox[t][1.55cm][c]{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \centering{\sffamily\footnotesize\bfseries\color{ink}#1}\par\vspace{1pt}%
+    {\sffamily\footnotesize\color{muted}#2}\par}}}
+
+\begin{document}
+
+% ================================================================ page 1
+\begin{titlepage}
+\noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+  \vspace{14pt}%
+  {\color{sand}\sffamily\footnotesize\bfseries AI310 \& CS361 \;·\; ARTIFICIAL INTELLIGENCE \;·\; FALL SEMESTER 1, 2026--2027}\\[10pt]
+  {\color{white}\sffamily\bfseries\fontsize{27}{31}\selectfont An Intelligent Game\\[2pt] of the Amazons Player}\\[9pt]
+  {\color{sand}\sffamily\large using Minimax, Alpha-Beta Pruning and Heuristic Functions}\\[14pt]}}
+
+\vspace{16pt}
+\begin{center}
+\includegraphics[width=7.0cm]{board_title.png}
+\end{center}
+
+\vspace{6pt}
+\begin{center}
+{\color{ink}\sffamily\bfseries\normalsize Capital University}\\[3pt]
+{\color{muted}\footnotesize formerly Helwan University \;·\; Faculty of Computing and Artificial Intelligence}\\[1pt]
+{\color{muted}\footnotesize Mainstream Program \;·\; Computer Science / Artificial Intelligence Departments}\\[10pt]
+{\color{ink}\small A complete player: minimax search, alpha-beta pruning, two heuristic functions and a browser interface.}
+\end{center}
+
+\vspace{34pt}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{6pt}}X@{\hspace{6pt}}X@{}}
+\statcard{AI310 \& CS361}{course code} &
+\statcard{Project 7}{assignment} &
+\statcard{Fall 1, 2026--2027}{semester} \\
+\end{tabularx}
+
+\vspace{10pt}
+\noindent\colorbox{sand}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+  \vspace{6pt}%
+  {\sffamily\footnotesize\bfseries\color{accent}TEAM AND SUBMISSION DETAILS}\\[3pt]
+  {\small\color{ink}Team members, in student-ID order, with the Arabic full name and the handwritten
+  attendance signature, are listed on the official cover sheet that accompanies this report
+  (\texttt{cover\_sheet.docx}).}\\[3pt]
+  {\small\color{ink}Level and section: \underline{\hspace{3.4cm}} \hfill Discussion date: \underline{\hspace{3.4cm}}}
+  \vspace{6pt}}}
+\end{titlepage}
+
+% ================================================================ page 2
+\band{5}{Applied Algorithms}{Four steps turn a position into one chosen move: generate the moves, order them, search them, score the leaves.}
+
+\vspace{11pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{3pt}}>{\centering\arraybackslash}p{0.4cm}@{\hspace{3pt}}X@{\hspace{3pt}}>{\centering\arraybackslash}p{0.4cm}@{\hspace{3pt}}X@{\hspace{3pt}}>{\centering\arraybackslash}p{0.4cm}@{\hspace{3pt}}X@{}}
+\step{1 \; GENERATE}{2176 moves at the start} & {\color{accent}\sffamily\Large\bfseries $\rightarrow$} &
+\step{2 \; ORDER}{best-looking first} & {\color{accent}\sffamily\Large\bfseries $\rightarrow$} &
+\step{3 \; SEARCH}{minimax with $\alpha\beta$} & {\color{accent}\sffamily\Large\bfseries $\rightarrow$} &
+\step{4 \; SCORE}{H1 territory, H2 mobility} \\
+\end{tabularx}
+
+\vspace{13pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
+\panel{sand}{3.85cm}{%
+  \vspace{4pt}
+  \lbl{MOVE GENERATION}\\[3pt]
+  {\sffamily\bfseries\small\color{ink}Eight rays from every amazon}\\[2pt]
+  {\footnotesize\color{ink}Walk each of the eight queen directions until a piece blocks it. Every empty square is a destination; from there the same walk finds the arrow square.}\\[5pt]
+  {\sffamily\bfseries\normalsize\color{ink}2176 moves in 0.3\,ms}\\[1pt]
+  {\sffamily\footnotesize\color{muted}starting position, one full pass}\par}
+&
+\panel{sand}{3.85cm}{%
+  \vspace{4pt}
+  \lbl{MINIMAX}\\[3pt]
+  {\sffamily\bfseries\small\color{ink}Both sides play perfectly}\\[2pt]
+  {\footnotesize\color{ink}The side to move maximises, the opponent minimises; the code is negamax, so each node returns one score and the parent negates it.}\\[5pt]
+  {\footnotesize\color{ink}It stops at a terminal position, at the depth limit, or at a cutoff.}\par}
+\\
+\end{tabularx}
+
+\vspace{13pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{}}
+\panelnat{white}{%
+  \centering
+  \includegraphics[width=0.70\textwidth]{fig_pruned_tree.png}\\[3pt]
+  {\footnotesize\color{muted}Schematic. Branches that cannot change the answer are skipped, so the move and the score come out exactly as in plain minimax.}\par}
+\end{tabularx}
+
+\vspace{11pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{6pt}}X@{\hspace{6pt}}X@{\hspace{6pt}}X@{}}
+\statcard{4,309,329}{nodes, plain minimax} &
+\statcard{8,463}{nodes, alpha-beta} &
+\statcard{99.8\%}{of the tree never visited} &
+\statcard{2}{plies, start position} \\
+\end{tabularx}
+
+\vspace{7pt}
+{\sffamily\footnotesize\bfseries\color{accent}MOVE ORDERING \;\textbar\; FOUR MODES, COMPARED IN SECTION 6}
+
+\vspace{5pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{5pt}}X@{\hspace{5pt}}X@{\hspace{5pt}}X@{}}
+\panel{sand}{1.55cm}{\vspace{3pt}{\sffamily\bfseries\footnotesize\color{ink}none}\\[1pt]{\footnotesize\color{ink}the generator's own order}\par} &
+\panel{sand}{1.55cm}{\vspace{3pt}{\sffamily\bfseries\footnotesize\color{ink}static}\\[1pt]{\footnotesize\color{ink}central destination and arrow first}\par} &
+\panel{sand}{1.55cm}{\vspace{3pt}{\sffamily\bfseries\footnotesize\color{ink}restrict}\\[1pt]{\footnotesize\color{ink}squares cut off between amazons}\par} &
+\panel{sand}{1.55cm}{\vspace{3pt}{\sffamily\bfseries\footnotesize\color{ink}history}\\[1pt]{\footnotesize\color{ink}the restrict score plus past cutoffs}\par} \\
+\end{tabularx}
+
+
+\end{document}

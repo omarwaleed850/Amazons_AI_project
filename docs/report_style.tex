@@ -1,0 +1,172 @@
+% ---------------------------------------------------------------------------
+% Shared design system for the Amazons report, documentation and study guide.
+% Card layout: every section opens with a navy band, then blocks of two or
+% three lines with a bold lead-in, stat cards for measured numbers, and a
+% diagram wherever an idea can carry one.
+% ---------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.0cm,top=2.3cm,bottom=2.1cm,headsep=12pt,footskip=24pt]{geometry}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{color}
+\usepackage{fancyhdr}
+\usepackage{url}
+\Urlmuskip=0mu plus 1mu
+\def\UrlBreaks{\do\/\do\-\do\.\do\_\do\=\do\?\do\&\do\%}
+
+\definecolor{ink}{RGB}{27,42,65}
+\definecolor{accent}{RGB}{166,98,42}
+\definecolor{sand}{RGB}{244,236,222}
+\definecolor{sandline}{RGB}{214,197,168}
+\definecolor{muted}{RGB}{96,96,96}
+\definecolor{rulegrey}{RGB}{203,196,184}
+
+\graphicspath{{figures/}{docs/diagrams/}}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\fboxsep}{9pt}
+\renewcommand{\arraystretch}{1.15}
+
+% ---------------------------------------------------------------- page style
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}\amzrunhead}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}AI310 \& CS361 \;·\; Project 7}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+\providecommand{\amzrunhead}{Game of the Amazons}
+
+% ---------------------------------------------------------------- lists
+\renewcommand{\labelitemi}{\raisebox{0.1ex}{\color{accent}\small$\bullet$}}
+\renewcommand{\labelenumi}{{\sffamily\bfseries\color{accent}\arabic{enumi}.}}
+\newenvironment{amzlist}{\begin{itemize}\setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.1em}}{\end{itemize}}
+
+% ---------------------------------------------------------------- counters
+\newcounter{amzfig}
+\newcounter{amztab}
+\newcommand{\amzfigcap}[1]{%
+  \par\vspace{4pt}%
+  {\sffamily\footnotesize\bfseries\color{accent}Figure \theamzfig}\hspace{6pt}%
+  {\footnotesize\color{muted}#1}\par}
+\newcommand{\amzfigcaphere}[1]{\refstepcounter{amzfig}\amzfigcap{#1}}
+\newcommand{\amztabcaphere}[1]{\refstepcounter{amztab}\amztabcap{#1}}
+\newcommand{\amztab}[2]{%
+  \par\noindent\begin{minipage}{\linewidth}%
+  \amztabcaphere{#1}\input{#2}%
+  \end{minipage}\par\vspace{2pt}}
+\newcommand{\amztabcap}[1]{%
+  \par\vspace{2pt}%
+  {\sffamily\footnotesize\bfseries\color{accent}Table \theamztab}\hspace{6pt}%
+  {\footnotesize\color{muted}#1}\par\vspace{4pt}}
+
+% ---------------------------------------------------------------- blocks
+% section band: #1 number, #2 title, #3 one-line summary
+\newcommand{\amzband}[3]{%
+  \addcontentsline{toc}{section}{\protect\numberline{#1}#2}%
+  \noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{5pt}%
+    {\color{sand}\sffamily\footnotesize\bfseries PROJECT 7 \;\textbar\; SECTION #1}\\[2pt]
+    {\color{white}\sffamily\bfseries\Large #2}\\[4pt]
+    {\color{sand}\sffamily\normalsize #3}\\[5pt]}}%
+  \par\vspace{11pt}}
+
+
+% band without a section number (references)
+\newcommand{\amzbandplain}[2]{%
+  \addcontentsline{toc}{section}{#1}%
+  \noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{5pt}%
+    {\color{sand}\sffamily\footnotesize\bfseries PROJECT 7}\\[2pt]
+    {\color{white}\sffamily\bfseries\Large #1}\\[4pt]
+    {\color{sand}\sffamily\normalsize #2}\\[5pt]}}%
+  \par\vspace{11pt}}
+
+% appendix band
+\newcommand{\amzbandapp}[3]{%
+  \addcontentsline{toc}{section}{\protect\numberline{#1}#2}%
+  \noindent\colorbox{ink}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{5pt}%
+    {\color{sand}\sffamily\footnotesize\bfseries PROJECT 7 \;\textbar\; APPENDIX #1}\\[2pt]
+    {\color{white}\sffamily\bfseries\Large #2}\\[4pt]
+    {\color{sand}\sffamily\normalsize #3}\\[5pt]}}%
+  \par\vspace{11pt}}
+
+% subsection label with a thin rule above it
+\newcommand{\amzsub}[1]{%
+  \par\vspace{10pt}%
+  \noindent{\color{sandline}\hrule height 0.7pt}\vspace{3pt}\par\nobreak
+  \noindent{\sffamily\bfseries\small\color{ink}#1}\par\nobreak\vspace{4pt}}
+
+% a card: #1 label, #2 lead-in, #3 body, #4 height
+\newcommand{\amzcard}[4]{%
+  \colorbox{sand}{\parbox[t]{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright
+    \vspace{3pt}%
+    {\sffamily\footnotesize\bfseries\color{accent}#1}\par\vspace{2pt}%
+    {\sffamily\bfseries\small\color{ink}#2}\par\vspace{2pt}%
+    {\footnotesize\color{ink}#3}\par\vspace{1pt}}}}
+
+% a card with no label line, natural height
+\newcommand{\amzbox}[1]{%
+  \colorbox{sand}{\parbox[t]{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright
+    \vspace{2pt}{\footnotesize\color{ink}#1}\vspace{2pt}}}}
+
+% a plain white panel that grows with its content
+\newcommand{\amzpanel}[1]{%
+  \parbox[t]{\linewidth}{\raggedright #1}}
+
+% big number card: #1 value, #2 caption
+\newcommand{\amzstat}[2]{%
+  \colorbox{sand}{\parbox[t][1.8cm][c]{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \centering{\sffamily\bfseries\LARGE\color{ink}#1}\par\vspace{1pt}%
+    {\sffamily\footnotesize\color{muted}#2}\par}}}
+
+% pipeline step: #1 label, #2 detail
+\newcommand{\amzstep}[2]{%
+  \colorbox{sand}{\parbox[t][1.5cm][c]{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \centering{\sffamily\footnotesize\bfseries\color{ink}#1}\par\vspace{1pt}%
+    {\sffamily\footnotesize\color{muted}#2}\par}}}
+
+% small muted note
+\newcommand{\amznote}[1]{{\sffamily\footnotesize\color{muted}#1}\par}
+
+% figure with caption: #1 width, #2 file, #3 caption
+\newcommand{\amzfig}[3]{%
+  \par\vspace{5pt}
+  \noindent\begin{minipage}{\linewidth}\centering
+  \includegraphics[width=#1]{#2}\par\vspace{2pt}
+  \refstepcounter{amzfig}\amzfigcap{#3}
+  \end{minipage}\par\vspace{6pt}}
+
+% code block on sand
+\newsavebox{\amzcodebox}
+\newenvironment{amzcode}{%
+  \par\begin{lrbox}{\amzcodebox}\begin{minipage}{0.90\linewidth}\vspace{3pt}\small\ttfamily
+  }{\vspace{3pt}\end{minipage}\end{lrbox}%
+  \begin{center}\colorbox{sand}{\usebox{\amzcodebox}}\end{center}\par}
+
+% inline code
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+% contents page heading
+\renewcommand{\contentsname}{}
+\renewcommand{\refname}{}
+\newcommand{\amzcontents}{%
+  \noindent{\sffamily\bfseries\Large\color{ink}Contents}\par\vspace{2pt}
+  {\color{sandline}\hrule height 0.8pt}\vspace{6pt}}
+
+\makeatletter
+\renewcommand{\l@section}[2]{%
+  \vspace{1.5pt}\@dottedtocline{1}{0em}{2.0em}%
+    {\sffamily\bfseries\color{ink}#1}{\sffamily\color{muted}#2}}
+\makeatother
