@@ -1,0 +1,13 @@
+suite,key,position,config,algorithm,heuristic,depth,completed_depth,nodes,cutoffs,evaluations,time_s,score,best_move,legal_moves,ply
+depth,depth|start|0.5,start,H1-0.5s,alphabeta,territory,1,1,3072,0,3070,0.5514,0,g1-g5/g1,2176,0
+depth,depth|start|1.0,start,H1-1.0s,alphabeta,territory,1,1,5632,759,4871,1.0047,0,g1-g5/g1,2176,0
+depth,depth|start|2.0,start,H1-2.0s,alphabeta,territory,2,2,11776,2823,8948,2.0729,0,g1-g5/g1,2176,0
+depth,depth|start|5.0,start,H1-5.0s,alphabeta,territory,2,2,29184,4117,25054,5.0222,0,g1-g5/g1,2176,0
+depth,depth|p10|0.5,p10,H1-0.5s,alphabeta,territory,2,2,4608,1122,3482,0.5215,0,f6-g6/h7,849,0
+depth,depth|p10|1.0,p10,H1-1.0s,alphabeta,territory,2,2,8192,1564,6619,1.0156,0,f6-g6/h7,849,0
+depth,depth|p10|2.0,p10,H1-2.0s,alphabeta,territory,2,2,17408,1576,15811,2.027,0,f6-g6/h7,849,0
+depth,depth|p10|5.0,p10,H1-5.0s,alphabeta,territory,2,2,43008,1609,41345,5.0435,0,f6-g6/h7,849,0
+depth,depth|p20|0.5,p20,H1-0.5s,alphabeta,territory,1,1,6144,47,6091,0.5162,-5,g6-i4/h4,569,0
+depth,depth|p20|1.0,p20,H1-1.0s,alphabeta,territory,1,1,12288,117,12165,1.0333,-5,g6-i4/h4,569,0
+depth,depth|p20|2.0,p20,H1-2.0s,alphabeta,territory,1,1,24064,241,23816,2.0235,-5,g6-i4/h4,569,0
+depth,depth|p20|5.0,p20,H1-5.0s,alphabeta,territory,2,2,59904,643,59251,5.0283,-15,g6-i4/h4,569,0

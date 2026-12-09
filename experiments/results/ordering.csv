@@ -1,0 +1,9 @@
+suite,key,position,config,algorithm,heuristic,depth,completed_depth,nodes,cutoffs,evaluations,time_s,score,best_move,legal_moves,ply
+ordering,ordering|start|none,start,none,alphabeta,territory,2,2,8652,2175,6476,1.5346,0,a4-a5/a6,2176,0
+ordering,ordering|start|static,start,static,alphabeta,territory,2,2,8593,2175,6417,1.507,0,a4-e4/e5,2176,0
+ordering,ordering|start|restrict,start,restrict,alphabeta,territory,2,2,8463,2175,6287,1.4946,0,g1-g5/g1,2176,0
+ordering,ordering|start|history,start,history,alphabeta,territory,2,2,8463,2175,6287,1.4981,0,g1-g5/g1,2176,0
+ordering,ordering|p20|none,p20,none,alphabeta,territory,2,2,51693,566,51124,4.3356,-15,g6-i4/h4,569,0
+ordering,ordering|p20|static,p20,static,alphabeta,territory,2,2,51707,566,51138,4.3477,-15,g6-i4/h4,569,0
+ordering,ordering|p20|restrict,p20,restrict,alphabeta,territory,2,2,52904,564,52335,4.4658,-15,g6-i4/h4,569,0
+ordering,ordering|p20|history,p20,history,alphabeta,territory,2,2,52904,564,52335,4.4932,-15,g6-i4/h4,569,0

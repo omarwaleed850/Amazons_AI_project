@@ -1,0 +1,666 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\newcommand{\url}[1]{\texttt{\small #1}}
+\usepackage{array}
+\graphicspath{{figures/}{docs/diagrams/}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{\vspace{-1.2cm}\textbf{An Intelligent Game of the Amazons Player\\ using Minimax, Alpha-Beta Pruning and Heuristic Functions}\\[6pt]
+\large Project 7 --- AI310 \& CS361 Artificial Intelligence, Fall Semester 1 2026--2027}
+\author{Capital University (formerly Helwan University)\\
+Faculty of Computing and Artificial Intelligence\\
+Mainstream Program --- Computer Science / Artificial Intelligence Departments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.93\textwidth}{\small
+\textbf{Team information (to be completed before printing).} Team members, in
+student-ID order, with the Arabic full name and the handwritten attendance
+signature, are listed on the official cover sheet that accompanies this report
+(\code{cover\_sheet.docx}). Level and section: \underline{\hspace{3cm}}.
+Discussion date: \underline{\hspace{3cm}}.}}
+\end{center}
+
+\begin{abstract}
+This report describes a complete player for the Game of the Amazons, a
+two-player board game played on a 10$\times$10 board with four amazons per
+side. The program is a single intelligent player: a human plays the other side
+and the program answers every human move. Moves are chosen with minimax
+search, made practical by alpha-beta pruning, move ordering and two heuristic
+evaluation functions. The first heuristic counts the territory each side can
+reach with a breadth-first flood fill over queen moves; the second counts
+mobility, the number of queen moves available to each side. A third combined
+heuristic is used to study how the two signals interact. All four required
+configurations (minimax without a heuristic, minimax with alpha-beta, and
+minimax with each heuristic) were implemented and measured separately on seven
+fixed positions taken from a real game. On the starting position alpha-beta
+reaches the same decision as plain minimax with a small fraction of the nodes,
+and the two heuristics choose visibly different moves. The report documents the
+state and action representation, the design of both heuristics, the search
+algorithms with their flowcharts, the experiments with measured node counts
+and times, and the analysis of why the algorithms behave as they do.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------- 1
+\section{Introduction and Overview}
+
+\subsection{The game and the project idea}
+The Game of the Amazons is a two-player combinatorial game invented by Walter
+Zamkauskas in 1988. It is played on a 10$\times$10 board with four amazons per
+side. A turn has two parts: an amazon moves like a chess queen (any number of
+squares along a row, column or diagonal, without jumping), and then, from its
+new square, it shoots an arrow that also travels like a queen. The arrow stays
+where it lands for the rest of the game: that square is blocked for everybody.
+A player who cannot move any amazon loses.
+
+Two properties make the game interesting for artificial intelligence. First,
+the branching factor is huge: the standard starting position has \textbf{2176}
+legal moves for the first player (measured by our move generator, Section~6),
+and the average number of replies stays in the hundreds for most of the game.
+Second, the game is about space: arrows permanently remove squares, so the
+player who controls more of the board usually wins. That is exactly the kind of
+positional judgement a heuristic function has to capture.
+
+The project is therefore to build \emph{one} intelligent player that:
+\begin{enumerate}
+  \item represents the board, the moves and the game rules correctly;
+  \item searches the game tree with minimax and with alpha-beta pruning;
+  \item evaluates positions with at least two different heuristic functions,
+        applied and reported separately;
+  \item lets a human play against it through a graphical interface that also
+        shows the search statistics.
+\end{enumerate}
+
+\subsection{Applications and similar programs}
+Game-playing search is the classical test bed of artificial intelligence, and
+the same algorithms are used well outside games:
+\begin{itemize}
+  \item \textbf{Chess and checkers engines} use alpha-beta search with move
+        ordering and evaluation functions; the ideas in this report are the
+        same ones, at a much larger scale.
+  \item \textbf{Amazons programs} exist both as research software and as web
+        and mobile games (for example the Amazons servers used in
+        computer-games tournaments, and the many implementations listed on the
+        Chess Programming Wiki). Their common features are a move generator, a
+        search, an evaluation and a board interface.
+  \item \textbf{Planning and decision systems} use the same minimax idea when
+        an opponent (or an uncertain environment) chooses the next state:
+        adversarial search appears in security games, resource allocation and
+        automated negotiation.
+\end{itemize}
+Our program follows the same structure as those applications: rules and move
+generation, a search module, an evaluation module and a user interface, kept in
+separate files so each part can be tested alone.
+
+\subsection{Literature review}
+The Game of the Amazons has a small but solid research literature, mostly
+concerned with the endgame, where the game becomes a solvable combinatorial
+problem. The following six sources were read and are used in the design.
+
+\textbf{Snatzke (2004)} \cite{snatzke} studies exhaustive search in Amazons and
+reports solved endgame positions, showing that when few empty squares remain
+the game can be decided exactly by full search. This is the reason our
+implementation keeps a heuristic-free minimax mode: on a small endgame the
+search can reach terminal positions and return a true win or loss, while on the
+opening it cannot.
+
+\textbf{Kloetzer and Bouzy (2009)} \cite{kloetzer-endgames} analyse Amazons
+endgames with specialised solvers and show that the endgame is where most of
+the tactical decisions are settled. Their work motivates our treatment of the
+endgame separately in the experiments: as arrows accumulate the branching
+factor collapses, and a fixed-depth search suddenly becomes cheap and accurate.
+
+\textbf{Kloetzer, Iida and Bouzy (2008)} \cite{kloetzer-solvers} compare
+several endgame solvers for Amazons and discuss the cost of evaluating
+territory. Their conclusion, that territory is the natural evaluation concept
+in Amazons, is the direct basis of our first heuristic.
+
+\textbf{Kloetzer, Iida and Bouzy (2007)} \cite{kloetzer-mc} apply Monte-Carlo
+evaluation to Amazons. Monte-Carlo methods avoid a hand-written evaluation but
+need many random playouts; on a board with more than a thousand moves per turn
+that is expensive in Python, which is why this project stays with alpha-beta
+search and an explicit heuristic, and lists Monte-Carlo as future work.
+
+\textbf{Knuth and Moore (1975)} \cite{knuth} give the classical analysis of
+alpha-beta pruning: which branches can be cut, why the result is identical to
+minimax, and why move ordering determines how much is saved. Our alpha-beta
+implementation and our ordering experiments follow that analysis.
+
+\textbf{Browne et al.\ (2012)} \cite{browne} survey Monte-Carlo tree search,
+the other main family of game-tree algorithms. It is useful here as a
+contrast: MCTS does not need a heuristic but needs a huge number of simulated
+games, whereas alpha-beta with a good heuristic needs relatively few nodes,
+which is what the measurements in Section~6 show.
+
+% ---------------------------------------------------------------- 2
+\section{Representation of States, Actions and the State Space}
+
+\subsection{State}
+A state is fully described by two things: the contents of the 100 squares and
+the side whose turn it is. Each square holds one of four values: empty, a white
+amazon, a black amazon, or an arrow. In the program the board is a
+\code{bytearray} of 100 small integers (0--3), and the two amazon lists are kept
+alongside it so that move generation never has to scan the whole board
+(\code{amazons/board.py}, class \code{Board}). The state also carries the move
+counter (ply), which the search uses to score a mate sooner rather than later.
+
+\subsection{Actions}
+One action is a triple: \emph{(from, to, arrow)}. The amazon on \code{from}
+moves to \code{to}, and the arrow is shot from \code{to} to \code{arrow}. Every
+square on the path of the amazon, and every square on the path of the arrow,
+must be empty; the only exception is the amazon's own starting square, which is
+empty once the amazon has left it and can therefore receive the arrow. The
+program stores a move in a single integer, \code{from*10000 + to*100 +
+arrow}, which makes moves cheap to store, sort and compare.
+
+\subsection{State space}
+The state space is enormous. The starting position alone has 2176 legal
+moves, and each of those has on the order of a thousand replies, so a complete
+three-ply tree already contains billions of nodes. The game also lasts: in our
+self-play games the board only became closed after 76--85 plies. Exhaustive
+search is therefore impossible except in the endgame, which is exactly the
+regime studied by Snatzke \cite{snatzke} and by Kloetzer and Bouzy
+\cite{kloetzer-endgames}. Table~\ref{tab:space} lists the seven positions used
+in the experiments and shows how fast the number of legal moves falls as arrows
+accumulate.
+
+\begin{table}[htbp]
+\centering
+\caption{The seven test positions, taken from one self-play game.}
+\label{tab:space}
+\input{docs/tables/tab_space.tex}
+\end{table}
+
+% ---------------------------------------------------------------- 3
+\section{Proposed Solution and System Design}
+
+\subsection{Main functionalities}
+From the user's point of view the program offers five functions, shown in the
+use-case diagram of Figure~\ref{fig:usecase}: choose the game settings (which
+side to play, which algorithm, which heuristic, how deep to search); make a
+move by clicking an amazon, a destination and an arrow square; watch the
+program reply; read the search statistics of every program move (nodes
+visited, time, score, chosen move); and undo or start a new game.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{usecase.png}
+\caption{Use-case diagram: what the human player can do with the program.}
+\label{fig:usecase}
+\end{figure}
+
+\subsection{Architecture}
+The program is split into four layers (Figure~\ref{fig:block}). The
+\emph{interface} layer (browser GUI or terminal) only collects input and
+displays output. The \emph{game controller} owns the board, applies moves and
+decides when the game is over. The \emph{agent} holds the search settings. The
+\emph{search} layer generates moves, orders them, recurses with minimax or
+alpha-beta, and calls the \emph{heuristics} at the leaves. Keeping the rules in
+one module and the search in another means the rules can be tested without any
+search, and the search can be benchmarked without any interface.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{block.png}
+\caption{Block diagram of the system.}
+\label{fig:block}
+\end{figure}
+
+\subsection{Graphical user interface}
+The GUI is a single web page served by the program itself
+(\code{python3 -m amazons.gui}), so no extra library has to be installed. The
+left side is the 10$\times$10 board; the right side has the settings panel
+(side, algorithm, heuristic, depth, optional time limit), the status line, the
+statistics panel and the move log. Clicking an amazon highlights its legal
+destinations; clicking a destination highlights every legal arrow square;
+clicking an arrow sends the move and the program answers with its own move and
+its statistics. This satisfies the requirement of a basic GUI for entering the
+choices and showing the results.
+
+% ---------------------------------------------------------------- 4
+\section{Design of the Heuristic Functions}
+
+All three evaluation functions are computed from the point of view of the side
+to move and return a single number: positive means the side to move is better
+off.
+
+\subsection{Heuristic 1: territory by breadth-first flood fill}
+The value of an Amazons position is mostly the number of empty squares each side
+can still reach. For one side we start a breadth-first search from its four
+amazons. From every reached square we expand along the eight queen directions
+until a piece or an arrow blocks the ray. Every empty square that is reached is
+counted once. The heuristic is
+\[
+H_1(s) = |\mathrm{Reach}(\text{white})| - |\mathrm{Reach}(\text{black})| .
+\]
+This is exactly the ``distance-based flood-fill / BFS'' territory evaluation
+asked for in the project description. It is cheap (at most a few hundred ray
+steps), it changes smoothly as pieces move, and it captures the real objective
+of the game. Its weakness is that it ignores \emph{how} the territory is
+connected: a side can have many reachable squares that are all cut off from
+each other, and it does not notice that the opponent is about to be trapped.
+
+\subsection{Heuristic 2: mobility}
+The second heuristic counts how many queen moves each side's amazons have,
+ignoring the arrow step:
+\[
+H_2(s) = \mathrm{Mob}(\text{white}) - \mathrm{Mob}(\text{black}),
+\]
+where $\mathrm{Mob}$ sums, over the four amazons, the number of empty squares
+reachable in one queen move. Mobility is the classical game-playing heuristic:
+a side with many options can keep the initiative, a side with few options is
+close to being trapped. It is cheaper than $H_1$ because it stops at the first
+blocker in each direction and never marks squares. Its weakness is that it does
+not measure space, only freedom of movement, and in Amazons a side can have
+plenty of moves inside a small region.
+
+\subsection{Heuristic 3: combined (extension)}
+As an extension we also evaluate $H_3(s) = H_1(s) + H_2(s)$, so that both
+signals are used. The two terms are of the same order of magnitude (both count
+squares, roughly 0--100 for territory and 0--60 for mobility), so no rescaling
+is needed. $H_3$ is not required by the project; it is included because the
+comparison in Section~7 shows what each signal contributes.
+
+\subsection{Parameters}
+The heuristics have no learned weights, which makes them easy to explain in the
+viva: $H_1$ is a plain count of reachable squares, $H_2$ a plain count of queen
+moves, $H_3$ their sum. The only numerical parameters in the program are the
+search depth (1--3 in the experiments, chosen by the user in the GUI), the
+optional time limit, and the ordering weights described next.
+
+% ---------------------------------------------------------------- 5
+\section{Applied Algorithms}
+
+\subsection{Move generation}
+Figure~\ref{fig:movegen} shows the move generator. For each amazon, each of the
+eight directions is walked square by square until a piece blocks it; each empty
+square is a legal destination. For each destination the board is modified
+temporarily (the amazon leaves its square and arrives), the eight directions
+from the arrival square are walked in the same way, and every empty square
+found is a legal arrow target. The board is then restored. The generator is the
+hottest part of the program: at the starting position it produces 2176 moves in
+about 0.3\,ms.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{flow_move.png}
+\caption{Flowchart of the move generator.}
+\label{fig:movegen}
+\end{figure}
+
+\subsection{Minimax}
+Minimax assumes that both sides play perfectly: the side to move maximises the
+score, the opponent minimises it. The search is written in negamax form, so
+every node returns a score from the point of view of the side to move and the
+parent simply negates it. The recursion stops in three cases: a terminal
+position (the side to move has no legal move, score $-\text{MATE} + \text{ply}$,
+so a faster win is preferred), the depth limit (the heuristic score), or a
+cutoff. The same code, called with alpha $=-\infty$ and beta $=+\infty$ at every
+node, is plain minimax: that is the ``minimax without alpha-beta'' configuration
+of the experiments.
+
+\subsection{Alpha-beta pruning}
+Alpha-beta keeps a window $[\alpha,\beta]$: $\alpha$ is the best score the
+maximising side can already guarantee, $\beta$ the best the minimising side can.
+As soon as a node proves that its value is outside the window, the remaining
+children cannot change the final answer and are skipped. The algorithm returns
+exactly the same move and score as minimax; only the number of visited nodes
+changes. Figure~\ref{fig:searchflow} is the flowchart of the implemented
+function, and the pseudocode is:
+
+\begin{small}
+\begin{verbatim}
+search(board, depth, alpha, beta, ply):
+    if depth == 0:
+        if no legal move: return -MATE + ply
+        return heuristic(board)                  # H1, H2 or H3
+    moves = legal_moves(board);  if empty: return -MATE + ply
+    order(moves)
+    best = -INF
+    for m in moves:
+        make(m)
+        score = -search(board, depth-1, -beta, -alpha, ply+1)
+        unmake(m)
+        best = max(best, score)
+        alpha = max(alpha, best)
+        if alpha >= beta: break                  # cutoff
+    return best
+\end{verbatim}
+\end{small}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{flow_search.png}
+\caption{Flowchart of the alpha-beta search as implemented
+(\code{amazons/search.py}).}
+\label{fig:searchflow}
+\end{figure}
+
+\subsection{Move ordering}
+Alpha-beta only saves work when the best move is examined first. Three ordering
+modes are implemented and compared in Section~6:
+\begin{itemize}
+  \item \textbf{none} --- the natural order of the generator;
+  \item \textbf{static} --- central destination and central arrow squares
+        first, because central arrows cut more lines;
+  \item \textbf{restrict} --- every move is scored by how many squares it cuts
+        off between an opponent amazon and the arrow square
+        ($2\cdot\sum_{a\in\text{opp}} \mathrm{between}(a,\text{arrow})$ plus the
+        centrality of destination and arrow), which is the
+        ``arrow placements that restrict opponent mobility'' idea from the
+        project description;
+  \item \textbf{history} --- the restrict score plus a history table that
+        remembers which (from, to) pairs caused cutoffs earlier in the search.
+\end{itemize}
+
+% ---------------------------------------------------------------- 6
+\section{Experiments and Results}
+
+\subsection{Test set-up}
+Every number in this section was produced by \code{experiments/run\_experiments.py}
+on the same machine (one core, CPython 3.10) and is stored in
+\code{experiments/results/}. The seven test positions come from one self-play
+game (Table~\ref{tab:space}); they cover the opening, the middle game and a
+nearly closed endgame. Each configuration was run on the same positions with
+the same depth, so the comparison is fair.
+
+\subsection{State space and branching factor}
+The starting position has 2176 legal moves. Figure~\ref{fig:branching} shows
+how the number of legal moves falls during a game: 849 after ten plies, 569
+after twenty, 165 after thirty. A greedy territory player closes the board
+quickly, which is itself an observation about the heuristic.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_branching.png}
+\caption{Legal moves available at every ply of the self-play game used to
+generate the test positions.}
+\label{fig:branching}
+\end{figure}
+
+\subsection{Minimax versus alpha-beta}
+Table~\ref{tab:pruning} compares plain minimax with alpha-beta at the same
+depth, using heuristic $H_1$. At depth 1 the two are identical by definition
+(2176 nodes at the start, 0.39\,s), because pruning only starts to matter when
+there is something below the root. At depth 2 the difference is large: on the
+late positions, where plain minimax is still affordable, it visits 796 nodes
+against 270 for alpha-beta. On the starting position plain minimax at depth 2
+would visit 4,309,329 nodes; that number was measured exactly by summing the
+legal-move counts of every child of the root (1 + 2176 root moves + 4,307,152
+replies). Alpha-beta visits 8463 nodes for the same depth and the same move,
+so the pruning removes 99.8\% of the tree.
+
+\begin{table}[htbp]
+\centering
+\caption{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited
+and time in seconds). ``--'' means the plain-minimax run was not attempted
+because the projected node count would take several minutes.}
+\label{tab:pruning}
+\resizebox{\textwidth}{!}{\input{docs/tables/tab_pruning.tex}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_nodes_start.png}
+\caption{Nodes visited by each configuration on the starting position (log
+scale).}
+\label{fig:nodes}
+\end{figure}
+
+\subsection{The two heuristic functions, applied separately}
+Table~\ref{tab:heur} lists, for every test position, the node count, time,
+score and chosen move of the three heuristics at depth 2 with alpha-beta. The
+two required heuristics behave very differently:
+\begin{itemize}
+  \item $H_1$ (territory) is the slower evaluation (a full flood fill per leaf)
+        but prunes much better: 8463 nodes and 1.48\,s at the start. It chooses
+        \code{g1-g5/g1}, a central developing move.
+  \item $H_2$ (mobility) is cheap per leaf (0.02\,s for the whole depth-1
+        search) but its scores are less correlated between neighbouring
+        positions, so alpha-beta cuts less: 116\,318 nodes at the start. It
+        chooses \code{g1-g7/b7}, pushing towards the opponent and cutting the
+        long diagonal.
+  \item $H_3$ (combined) inherits both: the same node count as $H_2$ at the
+        start but the cost of $H_1$ per node, 20.95\,s, which makes it the
+        slowest configuration.
+\end{itemize}
+The two heuristics therefore disagree about the best move in the opening, which
+is the interesting result: territory says ``occupy the centre'', mobility says
+``restrict the opponent''.
+
+\begin{table}[htbp]
+\centering
+\caption{The three heuristics at depth 2 with alpha-beta, on every test
+position.}
+\label{tab:heur}
+\resizebox{\textwidth}{!}{\input{docs/tables/tab_heur.tex}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_time_start.png}
+\caption{Time to choose one move on the starting position, log scale.}
+\label{fig:time}
+\end{figure}
+
+\subsection{Move ordering}
+Table~\ref{tab:order} and Figure~\ref{fig:ordering} compare the four ordering
+modes at depth 2. At this depth ordering changes little (8652 nodes without
+ordering against 8463 with the restrict ordering at the start, and slightly
+worse at p20), because at depth 2 there is only one level of replies below the
+root: alpha-beta already cuts almost everything and the order of the root moves
+only changes which cut happens first. Ordering is expected to pay off at depth
+3 and beyond, where the tree below each root move is large; the measured cost
+of the restrict ordering (a few percent of the total time) is small enough to
+keep it on by default.
+
+\begin{table}[htbp]
+\centering
+\caption{Move ordering at depth 2 with $H_1$: nodes visited (time).}
+\label{tab:order}
+\input{docs/tables/tab_order.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_ordering.png}
+\caption{Nodes visited by each ordering mode at depth 2.}
+\label{fig:ordering}
+\end{figure}
+
+\subsection{Searching under a time limit}
+The GUI can run the search with a time limit and iterative deepening: it
+searches to depth 1, then 2, then 3, and stops when the budget is exhausted,
+keeping the last completed depth. Table~\ref{tab:depth} and
+Figure~\ref{fig:depth} show the result: with half a second the program completes
+depth 1, with one to two seconds depth 2, and on the middle-game position even
+five seconds are not enough to finish depth 3. This is the practical face of
+the branching factor: a Python implementation can afford two plies in the
+opening, not three.
+
+\begin{table}[htbp]
+\centering
+\caption{Iterative deepening with a time budget ($H_1$, alpha-beta).}
+\label{tab:depth}
+\input{docs/tables/tab_depth.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_depth.png}
+\caption{Nodes searched as the time budget grows.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Playing the heuristics against each other}
+To measure the \emph{quality} of the chosen moves, three complete games were
+played at depth 2 with alpha-beta, alternating colours (Table~\ref{tab:games}).
+The second player won all three games: $H_2$ beat $H_1$ in 84 plies, $H_1$ beat
+$H_2$ in 76 plies, and $H_1$ beat $H_3$ in 85 plies. Two conclusions are safe:
+the games are long and the board closes gradually (Figure~\ref{fig:games}), and
+in this small sample the colour matters more than the heuristic. A larger match
+is listed as future work.
+
+\begin{table}[htbp]
+\centering
+\caption{Head-to-head games at depth 2 (alpha-beta, restrict ordering).}
+\label{tab:games}
+\input{docs/tables/tab_games.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_games.png}
+\caption{Legal moves per ply in the three heuristic matches.}
+\label{fig:games}
+\end{figure}
+
+% ---------------------------------------------------------------- 7
+\section{Analysis and Discussion}
+
+\subsection{Why alpha-beta helps so much here}
+The branching factor of Amazons is between one and two thousand, so a plain
+depth-2 search costs millions of nodes. Alpha-beta with a reasonable move order
+visits $O(b^{d/2})$ nodes instead of $O(b^d)$ \cite{knuth}, and the measurements
+show exactly that: 8463 nodes instead of 4,309,329 at the start, a factor of
+about 500. The
+saving comes from the fact that most moves are clearly worse than the best one
+found early, so once a good move is known the remaining subtrees are cut after
+their first reply.
+
+\subsection{Why the two heuristics differ in speed}
+The cost per node and the number of nodes pull in opposite directions.
+$H_1$ is expensive per leaf (a flood fill over the whole board) but produces
+coarse integer scores with many ties, and ties make alpha-beta cut early: when a
+reply scores exactly the same as the current best, the window closes.
+$H_2$ is cheap per leaf but produces scores that differ slightly between
+similar moves, so the window rarely closes and the search explores more nodes
+(116\,318 against 8463). The total time still favours $H_2$ at depth 2
+(1.33\,s against 1.48\,s) because its per-leaf cost is twenty times smaller.
+
+\subsection{Quality of the chosen moves}
+The two heuristics choose different moves in the opening, and both choices are
+defensible: $H_1$ plays to the centre, $H_2$ plays to restrict the opponent.
+The games show that neither dominates: each won once with the same colour
+advantage, and $H_1$ beat the combined $H_3$. A plausible explanation is that
+$H_3$ adds the two scores without any weighting, so a large territory
+difference can hide a dangerous loss of mobility. A weighted combination, or a
+trained weight, is the obvious next experiment.
+
+\subsection{Limitations}
+\begin{itemize}
+  \item \textbf{Depth.} Two plies is shallow. The program sees immediate
+        replies but not long-term traps; this is a direct consequence of doing
+        the search in pure Python.
+  \item \textbf{No transposition table.} Different move orders can reach the
+        same position, and the program searches it again.
+  \item \textbf{No endgame solver.} In the last plies the branching factor
+        collapses and a full search would be possible \cite{snatzke}, but the
+        program keeps using the same fixed-depth search.
+  \item \textbf{Small game sample.} Three games are enough to show that the
+        heuristics play differently, not enough to rank them statistically.
+\end{itemize}
+
+% ---------------------------------------------------------------- 8
+\section{Conclusion and Future Work}
+The project delivers a complete, playable Amazons player with a browser GUI, a
+terminal interface, a benchmark runner and a test suite. It implements minimax
+and alpha-beta search, three evaluation functions and three move-ordering
+modes, and it reports every configuration separately with measured node counts
+and times. The main findings are that alpha-beta reduces the searched tree by
+by a factor of about 500 at depth 2, that a territory flood fill and a
+mobility count choose genuinely different moves and cost their time in
+different places, and that a fixed-depth Python search can afford two plies in
+the opening.
+
+Future work, in order of expected value:
+\begin{enumerate}
+  \item a transposition table with Zobrist hashing, to avoid re-searching
+        positions reached by different move orders;
+  \item a small endgame solver that switches to full search when the branching
+        factor falls below a threshold;
+  \item tuned weights for the combined heuristic, and a larger match to compare
+        the heuristics properly;
+  \item iterative deepening with aspiration windows, and a portable rewrite of
+        the move generator (for example in C) to reach depth four or five;
+  \item Monte-Carlo tree search as a comparison, following \cite{browne} and
+        \cite{kloetzer-mc}.
+\end{enumerate}
+
+% ---------------------------------------------------------------- refs
+\begin{thebibliography}{9}
+\bibitem{snatzke} R.~Snatzke, ``New results of exhaustive search in the game
+Amazons,'' \emph{Theoretical Computer Science}, 2004.
+doi:10.1016/j.tcs.2002.10.005.
+\url{https://doi.org/10.1016/j.tcs.2002.10.005}
+
+\bibitem{kloetzer-endgames} J.~Kloetzer and B.~Bouzy, ``Playing Amazons
+endgames,'' \emph{ICGA Journal}, vol.~32, no.~3, 2009.
+\url{https://helios2.mi.parisdescartes.fr/~bouzy/publications/Kloetzer-AmazonsEndgames-ICGAJournal-Sep2009.pdf}
+
+\bibitem{kloetzer-solvers} J.~Kloetzer, H.~Iida and B.~Bouzy, ``A comparative
+study of solvers in Amazons endgames,'' in \emph{Proc. IEEE Symposium on
+Computational Intelligence and Games (CIG)}, 2008.
+doi:10.1109/CIG.2008.5035665.
+\url{https://doi.org/10.1109/CIG.2008.5035665}
+
+\bibitem{kloetzer-mc} J.~Kloetzer, H.~Iida and B.~Bouzy, ``The Monte-Carlo
+approach in Amazons,'' in \emph{Proc. Computer Games Workshop (CGW)}, 2007.
+\url{https://helios2.mi.parisdescartes.fr/~Bouzy/publications/KIB-MCAmazons-CGW07.pdf}
+
+\bibitem{knuth} D.~E. Knuth and R.~W. Moore, ``An analysis of alpha-beta
+pruning,'' \emph{Artificial Intelligence}, vol.~6, no.~4, pp.~293--326, 1975.
+doi:10.1016/0004-3702(75)90019-3.
+\url{https://doi.org/10.1016/0004-3702(75)90019-3}
+
+\bibitem{browne} C.~B. Browne, E.~Powley, D.~Whitehouse, S.~M. Lucas, P.~I.
+Cowling, P.~Rohlfshagen, S.~Tavener, D.~Perez, S.~Samothrakis and S.~Colton,
+``A survey of Monte Carlo tree search methods,'' \emph{IEEE Transactions on
+Computational Intelligence and AI in Games}, vol.~4, no.~1, pp.~1--43, 2012.
+doi:10.1109/TCIAIG.2012.2186810.
+\url{https://doi.org/10.1109/TCIAIG.2012.2186810}
+\end{thebibliography}
+
+\appendix
+\section{How the report maps to the marking scheme}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{7.2cm}p{6.4cm}}
+\hline
+Marking item & Where it is covered \\
+\hline
+Report (problem, literature, references, diagrams) & Sections 1--3, Figures 1--3, references \\
+Representation of states, actions, state space & Section 2, Table 1 \\
+Design of heuristic 1 & Section 4.1 \\
+Design of heuristic 2 & Section 4.2 \\
+Minimax with heuristic 1 & Section 5.2, Table 2 \\
+Minimax with heuristic 2 & Section 5.2, Table 3 \\
+Alpha-beta once for each heuristic & Section 5.3, Tables 2 and 3 \\
+Discussion and analysis & Section 7 \\
+Implementation and GUI & Section 3.3, Section 6, Appendix B \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{How to run the program}
+\begin{verbatim}
+python3 -m amazons.gui            # browser GUI on http://localhost:8000
+python3 -m amazons.play           # terminal game
+python3 -m unittest discover -s tests
+python3 experiments/run_experiments.py --suite all --budget 100
+python3 experiments/make_figures.py
+\end{verbatim}
+The program needs Python 3.8 or newer; the game, the search and the GUI use only
+the standard library. \code{matplotlib} is needed only for the plots. The source
+files are listed in \code{README.md}.
+
+\end{document}

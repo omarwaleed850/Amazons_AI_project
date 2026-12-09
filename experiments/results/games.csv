@@ -1,0 +1,4 @@
+game,white,black,plies,winner,result,total_time,avg_move_time,territory_white,territory_black
+H1-vs-H2-a,territory,mobility,84,black,no moves,19.11,0.227,0,8
+H2-vs-H1-a,mobility,territory,76,black,no moves,20.94,0.276,0,13
+H1-vs-H3-a,territory,hybrid,85,white,no moves,51.27,0.603,1,0
