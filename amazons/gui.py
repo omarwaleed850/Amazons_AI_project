@@ -158,7 +158,9 @@ function render() {
     coord.className = 'coord';
     coord.textContent = (sq >= 90 ? squareName(sq) : (sq % 10 === 0 ? (N - Math.floor(sq / N)) : ''));
     el.appendChild(coord);
-    const v = cells[sq];
+    let v = cells[sq];
+    if (dest !== null && sq === selected) v = 0;
+    else if (dest !== null && sq === dest) v = state.human;
     if (v === 1 || v === 2) {
       const p = document.createElement('div');
       p.className = 'piece ' + (v === 1 ? 'white' : 'black');
@@ -169,8 +171,9 @@ function render() {
       el.appendChild(a);
     }
     if (last.includes(sq)) el.classList.add('last');
-    if (sq === selected) el.classList.add('sel');
-    if (dests.includes(sq) || arrows.includes(sq)) el.classList.add('hint');
+    if (sq === selected && dest === null) el.classList.add('sel');
+    if (dest !== null && sq === dest) el.classList.add('sel');
+    if (dest === null ? dests.includes(sq) : arrows.includes(sq)) el.classList.add('hint');
   }
   statusEl.textContent = state.message;
   statusEl.className = busy ? 'thinking' : '';
@@ -191,6 +194,14 @@ function onClick(sq) {
   if (!state || busy || state.game_over || state.to_move !== state.human) return;
   const cells = state.board;
   const legal = state.legal || [];
+  if (dest !== null && sq === dest) { dest = null; render(); return; }
+  if (dest !== null && arrows.includes(sq)) {
+    busy = true;
+    statusEl.textContent = 'AI is thinking...';
+    statusEl.className = 'thinking';
+    api('/api/move', {frm: selected, to: dest, arrow: sq});
+    return;
+  }
   if (cells[sq] === state.human && (selected === null || dest !== null)) {
     selected = sq; dest = null; render(); return;
   }
@@ -198,12 +209,6 @@ function onClick(sq) {
   if (dest === null && cells[sq] === 0 &&
       legal.some(m => Math.floor(m / 10000) === selected && Math.floor(m / 100) % 100 === sq)) {
     dest = sq; render(); return;
-  }
-  if (dest !== null && arrows.includes(sq)) {
-    busy = true;
-    statusEl.textContent = 'AI is thinking...';
-    statusEl.className = 'thinking';
-    api('/api/move', {frm: selected, to: dest, arrow: sq});
   }
 }
 
