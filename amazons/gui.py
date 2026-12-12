@@ -100,7 +100,7 @@ PAGE = r"""<!DOCTYPE html>
         <input id="depth" type="number" min="1" max="5" value="2">
       </label>
       <label>Time limit (s, 0 = none)
-        <input id="time" type="number" min="0" max="60" step="0.5" value="0">
+        <input id="time" type="number" min="0" max="60" step="0.5" value="5">
       </label>
       <div class="row">
         <button id="newGame">New game</button>
@@ -121,7 +121,7 @@ PAGE = r"""<!DOCTYPE html>
 </main>
 <script>
 const N = 10;
-let state = null, selected = null, dest = null, busy = false;
+let state = null, selected = null, dest = null, busy = false, lastError = '';
 
 const boardEl = document.getElementById('board');
 const statusEl = document.getElementById('status');
@@ -175,16 +175,34 @@ function render() {
     if (dest !== null && sq === dest) el.classList.add('sel');
     if (dest === null ? dests.includes(sq) : arrows.includes(sq)) el.classList.add('hint');
   }
-  statusEl.textContent = state.message;
+  statusEl.textContent = lastError || state.message;
   statusEl.className = busy ? 'thinking' : '';
   statsEl.textContent = state.stats || '';
   logEl.innerHTML = state.log.map((m, i) => `<div>${i + 1}. ${m}</div>`).join('');
+  syncForm(state.config);
+}
+
+// the form shows the run that is actually active, not the markup defaults
+function syncForm(cfg) {
+  if (!cfg) return;
+  document.getElementById('human').value = cfg.human;
+  document.getElementById('algorithm').value = cfg.algorithm;
+  document.getElementById('heuristic').value = cfg.heuristic;
+  document.getElementById('depth').value = cfg.depth;
+  document.getElementById('time').value = cfg.time;
 }
 
 async function api(path, body) {
   const res = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'},
                                  body: JSON.stringify(body || {})});
-  state = await res.json();
+  let data = null;
+  try { data = await res.json(); } catch (err) { data = null; }
+  if (res.ok && data && data.board) {
+    state = data;                      // only a real state may replace the board
+    lastError = '';
+  } else {
+    lastError = (data && data.error) ? data.error : ('request failed (' + res.status + ')');
+  }
   busy = false;
   selected = null; dest = null;
   render();
@@ -255,7 +273,7 @@ class Game(object):
         self.reset()
 
     def reset(self, human="white", algorithm="alphabeta", heuristic="territory",
-              depth=2, time_limit=0):
+              depth=2, time_limit=5):
         self.board = Board.initial()
         self.human = WHITE if human == "white" else BLACK
         self.heuristic = heuristic
@@ -287,7 +305,7 @@ class Game(object):
                 "time      : %.2f s\nscore     : %s\nmove      : %s" % (
                     self.algorithm, self.heuristic, self.depth, result.completed_depth,
                     result.nodes, result.cutoffs, result.evaluations, result.time,
-                    result.score,
+                    "-" if result.score is None else result.score,
                     move_name(result.best_move) if result.best_move is not None else "-"))
 
     def state(self):
@@ -306,6 +324,13 @@ class Game(object):
             "stats": self.stats,
             "message": self.message,
             "game_over": not self.board.has_moves(),
+            "config": {
+                "human": "white" if self.human == WHITE else "black",
+                "algorithm": self.algorithm,
+                "heuristic": self.heuristic,
+                "depth": self.depth,
+                "time": self.time_limit or 0,
+            },
         }
 
     # ---------------------------------------------------------------- actions
@@ -390,7 +415,7 @@ class Handler(BaseHTTPRequestHandler):
                                payload.get("algorithm", "alphabeta"),
                                payload.get("heuristic", "territory"),
                                payload.get("depth", 2),
-                               float(payload.get("time") or 0))
+                               float(payload.get("time", 5) or 0))
                     state = GAME.state()
                     if not state["game_over"] and state["to_move"] != state["human"]:
                         state = GAME.ai_move()   # the AI opens when it plays White
@@ -418,8 +443,10 @@ def main(argv=None):
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--heuristic", default="territory")
     parser.add_argument("--depth", type=int, default=2)
+    parser.add_argument("--time", type=float, default=5,
+                        help="time limit per AI move in seconds (0 = none)")
     args = parser.parse_args(argv)
-    GAME.reset(heuristic=args.heuristic, depth=args.depth)
+    GAME.reset(heuristic=args.heuristic, depth=args.depth, time_limit=args.time)
     url = "http://localhost:%d/" % args.port
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

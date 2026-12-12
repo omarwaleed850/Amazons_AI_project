@@ -56,7 +56,7 @@
 \amzbox{How to read this report: every section opens with a one-line summary of what the section does, then
 presents the material in short blocks. Measured numbers are pulled out as cards, and each idea that can carry a
 diagram has one. Every number in Sections 6 and 7 comes from \code{experiments/results/}, produced by
-\code{experiments/run\_experiments.py} on the same machine.}
+\code{experiments/run\_experiments.py}, except where a table says otherwise.}
 
 \vspace{18pt}
 \noindent
@@ -120,7 +120,7 @@ design.}
 Reports solved endgame positions, showing that when few empty squares remain the game can be decided exactly by
 full search. This is why a heuristic-free minimax mode is kept: in a small endgame the search reaches terminal
 positions and returns a true win or loss, while in the opening it cannot.}{4.0cm} &
-\amzcard{KLOETZER AND BOUZY (2009) \cite{kloetzer-endgames}}{Endgames decide it}{%
+\amzcard{KLOETZER, IIDA AND BOUZY (2009) \cite{kloetzer-endgames}}{Endgames decide it}{%
 Analyses Amazons endgames with specialised solvers and shows that the endgame is where most tactical decisions are
 settled. That motivates treating the endgame separately in the experiments: as arrows accumulate the branching
 factor collapses, and a fixed-depth search becomes cheap and accurate.}{4.0cm} \\

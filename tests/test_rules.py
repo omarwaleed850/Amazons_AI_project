@@ -75,6 +75,14 @@ class TestSearch(unittest.TestCase):
         result = Searcher(depth=1, heuristic="territory").search(board)
         self.assertIn(result.best_move, board.legal_moves())
 
+    def test_tiny_time_limit_still_returns_legal_move(self):
+        # Regression: a budget too small to finish depth 1 in the opening
+        # used to return best_move=None, leaving the GUI with no AI move.
+        board = Board.initial()
+        result = Searcher(depth=5, heuristic="territory", pruning=False,
+                          time_limit=0.01).search(board)
+        self.assertIn(result.best_move, board.legal_moves())
+
 
 if __name__ == "__main__":
     unittest.main()

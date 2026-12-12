@@ -1,0 +1,6 @@
+suite,key,position,config,algorithm,heuristic,depth,completed_depth,nodes,cutoffs,evaluations,time_s,score,best_move,legal_moves,ply
+bench,bench|minimax-H2-d2|start,start,minimax-H2-d2,minimax,mobility,2,2,4311504,0,4309328,47.6705,0,g1-g7/d7,2176,0
+bench,bench|minimax-H2-d2|p10,p10,minimax-H2-d2,minimax,mobility,2,2,697237,0,696388,6.1681,-1,d1-b3/d5,849,0
+bench,bench|minimax-H2-d2|p20,p20,minimax-H2-d2,minimax,mobility,2,2,328237,0,327668,2.7793,0,g6-b6/c5,569,0
+bench,bench|minimax-H2-d2|p30,p30,minimax-H2-d2,minimax,mobility,2,2,32132,0,31967,0.2346,-3,c6-b5/c6,165,0
+bench,bench|minimax-H2-d2|p40,p40,minimax-H2-d2,minimax,mobility,2,2,9420,0,9339,0.0674,-7,f3-g2/f3,81,0

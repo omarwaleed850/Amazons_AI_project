@@ -185,8 +185,13 @@ class Board:
         cells = self.cells
         if cells[frm] != self.to_move or cells[to] != EMPTY:
             return []
-        if not any(to in ray for ray in RAYS[frm]):
-            return []
+        for ray in RAYS[frm]:
+            if to in ray:
+                if any(cells[sq] for sq in ray[:ray.index(to)]):
+                    return []          # something stands between frm and to
+                break
+        else:
+            return []                  # not on a queen line from frm
         out = []
         for ray in RAYS[to]:
             for t in ray:

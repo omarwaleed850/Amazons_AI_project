@@ -78,6 +78,38 @@ for i, p in enumerate(POS):
 t += "\\hline\n\\end{tabular}\n"
 write("tab_pruning.tex", t)
 
+# ---------------------------------------- plain minimax with H2 (Table 2b)
+# The same positions and depths as tab_pruning.tex, with H2 scoring the leaves.
+# The five depth-2 runs the original session did not attempt were measured
+# later; they live in their own CSV and are shown without a time, because the
+# times in the rest of the table are wall-clock on one machine.
+later = {}
+if os.path.exists(os.path.join(RES, "bench_h2_d2_later.csv")):
+    for r in rows("bench_h2_d2_later.csv"):
+        later[r["position"]] = r
+
+t = "\\begin{tabular}{lrrrlrrrl}\n" + RULE + "\\hline\n"
+t += (INK + r" & {\color{white}\sffamily\bfseries minimax, depth 1} & & & & "
+      r"{\color{white}\sffamily\bfseries minimax, depth 2} & & & \\" + "\n")
+t += head(["Position", "nodes", "s", "score", "move", "nodes", "s", "score", "move"])
+t += "\\hline\n"
+for i, p in enumerate(POS):
+    mm1 = get("minimax-H2-d1", p)
+    mm2 = get("minimax-H2-d2", p)          # timed in the original session
+    if mm2 is None:
+        mm2 = later.get(p)                 # measured later, no comparable time
+        timed = False
+    else:
+        timed = True
+    if mm2 is None:
+        raise SystemExit("no depth-2 H2 run for %s" % p)
+    cells = [p, mm1["nodes"], "%.2f" % float(mm1["time_s"]), mm1["score"], mm1["best_move"],
+             mm2["nodes"], ("%.2f" % float(mm2["time_s"])) if timed else "--",
+             mm2["score"], mm2["best_move"]]
+    t += body(cells, i % 2 == 1)
+t += "\\hline\n\\end{tabular}\n"
+write("tab_pruning_h2.tex", t)
+
 # ------------------------------------------------------------- heuristics
 t = "\\begin{tabular}{llrrrr}\n" + RULE + "\\hline\n"
 t += head(["Position", "Heuristic", "nodes", "time (s)", "score", "chosen move"])

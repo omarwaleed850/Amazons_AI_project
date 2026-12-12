@@ -81,7 +81,7 @@ def main(argv=None):
                 break
             board.make(result.best_move)
             print("\nAI (%s) plays %s   [score %s, %d nodes, %.2f s, depth %d]" % (
-                agent.name, move_name(result.best_move), result.score,
+                agent.name, move_name(result.best_move), "-" if result.score is None else result.score,
                 result.nodes, result.time, result.completed_depth))
             ply += 1
             continue

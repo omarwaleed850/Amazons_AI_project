@@ -46,7 +46,7 @@ BENCH_CONFIGS = [
     dict(id="ab-H1-d2", pruning=True, heuristic="territory", depth=2, positions="all"),
     dict(id="minimax-H2-d1", pruning=False, heuristic="mobility", depth=1, positions="all"),
     dict(id="ab-H2-d1", pruning=True, heuristic="mobility", depth=1, positions="all"),
-    dict(id="minimax-H2-d2", pruning=False, heuristic="mobility", depth=2, positions="late"),
+    dict(id="minimax-H2-d2", pruning=False, heuristic="mobility", depth=2, positions="all"),
     dict(id="ab-H2-d2", pruning=True, heuristic="mobility", depth=2, positions="all"),
     dict(id="ab-H3-d1", pruning=True, heuristic="hybrid", depth=1, positions="all"),
     dict(id="ab-H3-d2", pruning=True, heuristic="hybrid", depth=2, positions="all"),

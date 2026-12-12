@@ -56,7 +56,7 @@ statistically.
 The project delivers a complete, playable Amazons player with a browser GUI, a terminal interface, a benchmark
 runner and a test suite.
 
-It implements minimax and alpha-beta search, three evaluation functions and three move-ordering modes, and it
+It implements minimax and alpha-beta search, three evaluation functions and four move-ordering modes, and it
 reports every configuration separately with measured node counts and times.}{4.2cm} &
 \amzcard{WHAT WAS LEARNED}{Three findings}{%
 \begin{amzlist}
@@ -102,23 +102,19 @@ Monte-Carlo tree search as a comparison, following Browne et al.\ \cite{browne} 
 \hline
 \rowcolor{sand}Report (problem, literature, references, diagrams) & Sections 1--3, Figures 1--3, references \\
 Representation of states, actions, state space & Section 2, Table 1 \\
-\rowcolor{sand}Design of heuristic 1 & Section 4.1 \\
-Design of heuristic 2 & Section 4.2 \\
-\rowcolor{sand}Minimax with heuristic 1 & Section 5.2, Table 2 \\
-Minimax with heuristic 2 & Section 5.2, Table 3 \\
-\rowcolor{sand}Alpha-beta once for each heuristic & Section 5.3, Tables 2 and 3 \\
+\rowcolor{sand}Design of heuristic 1 & Section 4, $H_1$ \\
+Design of heuristic 2 & Section 4, $H_2$ \\
+\rowcolor{sand}Minimax with heuristic 1 & Section 6, Table 2 \\
+Minimax with heuristic 2 & Section 6, Table 2b \\
+\rowcolor{sand}Alpha-beta once for each heuristic & Section 6, Tables 2 and 3 \\
 Discussion and analysis & Section 7 \\
-\rowcolor{sand}Implementation and GUI & Section 3.3, Section 6, Appendix B \\
+\rowcolor{sand}Implementation and GUI & Section 3, Section 6, Appendix B \\
 \hline
 \end{tabular}
 
-\vspace{10pt}
-{\footnotesize\color{muted}Section numbers in this table follow the original section order: 2 representation, 3
-system design, 4 heuristics, 5 algorithms, 6 experiments, 7 discussion.}
-
 \vspace{14pt}
 % ================================================================ B
-\amzbandapp{B}{How to run the program}{Four commands, no installation beyond the standard library.}
+\amzbandapp{B}{How to run the program}{Five commands, no installation beyond the standard library.}
 
 \begin{amzcode}
 \begin{verbatim}
@@ -131,12 +127,14 @@ python3 experiments/make_figures.py
 \end{amzcode}
 
 {\footnotesize\color{ink}The program needs Python 3.8 or newer; the game, the search and the GUI use only the
-standard library. \code{matplotlib} is needed only for the plots. The source files are listed in \code{README.md}.}
+standard library. \code{matplotlib} is needed only for the plots. The source files are listed in \code{README.md}.
+The runner records the jobs it has finished in \code{experiments/results/state.json}, so a stopped run continues
+where it left off; the copy shipped here starts empty, and deleting the file resets the bookkeeping.}
 
 \clearpage
 
 % ================================================================ references
-\amzbandplain{References}{Six sources, each discussed in Section 1.3 and used in the design.}
+\amzbandplain{References}{Six sources, each discussed in Section 1 and used in the design.}
 
 \begin{thebibliography}{9}
 \sloppy
@@ -147,8 +145,8 @@ Amazons,'' \emph{Theoretical Computer Science}, 2004.
 doi:10.1016/j.tcs.2002.10.005.
 \url{https://doi.org/10.1016/j.tcs.2002.10.005}
 
-\bibitem{kloetzer-endgames} J.~Kloetzer and B.~Bouzy, ``Playing Amazons
-endgames,'' \emph{ICGA Journal}, vol.~32, no.~3, 2009.
+\bibitem{kloetzer-endgames} J.~Kloetzer, H.~Iida and B.~Bouzy, ``Playing
+Amazons endgames,'' \emph{ICGA Journal}, vol.~32, no.~3, 2009.
 \url{https://helios2.mi.parisdescartes.fr/~bouzy/publications/Kloetzer-AmazonsEndgames-ICGAJournal-Sep2009.pdf}
 
 \bibitem{kloetzer-solvers} J.~Kloetzer, H.~Iida and B.~Bouzy, ``A comparative

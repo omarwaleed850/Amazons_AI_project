@@ -69,10 +69,19 @@ class Searcher(object):
         best_score = None
         completed = 0
         branching = None
+        # Best root move seen so far at depth 1.  If the time budget runs
+        # out before even depth 1 completes (possible in the opening, where
+        # there are 2,176 legal moves), the search still returns this legal
+        # move instead of None, so the GUI never stalls with no move to play.
+        self._partial_best_move = None
+        self._partial_best_score = None
         for depth in range(1, self.depth + 1):
             try:
                 score, move, n_moves = self._root(board, depth)
             except SearchTimeout:
+                if best_move is None:
+                    best_move = self._partial_best_move
+                    best_score = self._partial_best_score
                 break
             best_move, best_score = move, score
             completed = depth
@@ -95,6 +104,10 @@ class Searcher(object):
         moves = self._order(board, moves, depth, root=True)
         alpha, beta = -INF, INF
         best, best_move = -INF, moves[0]
+        if depth == 1:
+            # Ordered first move: a legal fallback even if the very first
+            # leaf evaluation crosses the deadline.
+            self._partial_best_move = moves[0]
         for m in moves:
             board.make(m)
             try:
@@ -103,6 +116,9 @@ class Searcher(object):
                 board.unmake(m)
             if score > best:
                 best, best_move = score, m
+                if depth == 1:
+                    self._partial_best_move = m
+                    self._partial_best_score = score
             if best > alpha:
                 alpha = best
         return best, best_move, n_moves

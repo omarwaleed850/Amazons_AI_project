@@ -26,6 +26,15 @@ python3 experiments/make_figures.py
 Python 3.8 or newer. The game, the search and the GUI use only the standard
 library; `matplotlib` is needed only for the experiment plots.
 
+The runner is resumable: it writes every finished job into
+`experiments/results/state.json` and skips it next time, so you can stop it and
+start it again. The copy shipped here has an empty `done` list, so the command
+above runs the whole set from scratch (the five depth-2 H2 runs alone take about
+a minute). Delete `experiments/results/state.json` to start the bookkeeping
+over. The runner appends to the CSV files, which already hold the numbers the
+report was built from; clear those CSVs too if you want a clean measurement
+rather than a second copy of the same rows.
+
 ## The rules in one paragraph
 
 The board is 10x10. Each side has four amazons. A turn has two steps: move one

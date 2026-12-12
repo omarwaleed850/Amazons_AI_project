@@ -56,7 +56,7 @@
 \amzbox{How to read this report: every section opens with a one-line summary of what the section does, then
 presents the material in short blocks. Measured numbers are pulled out as cards, and each idea that can carry a
 diagram has one. Every number in Sections 6 and 7 comes from \code{experiments/results/}, produced by
-\code{experiments/run\_experiments.py} on the same machine.}
+\code{experiments/run\_experiments.py}, except where a table says otherwise.}
 
 \vspace{18pt}
 \noindent
@@ -120,7 +120,7 @@ design.}
 Reports solved endgame positions, showing that when few empty squares remain the game can be decided exactly by
 full search. This is why a heuristic-free minimax mode is kept: in a small endgame the search reaches terminal
 positions and returns a true win or loss, while in the opening it cannot.}{4.0cm} &
-\amzcard{KLOETZER AND BOUZY (2009) \cite{kloetzer-endgames}}{Endgames decide it}{%
+\amzcard{KLOETZER, IIDA AND BOUZY (2009) \cite{kloetzer-endgames}}{Endgames decide it}{%
 Analyses Amazons endgames with specialised solvers and shows that the endgame is where most tactical decisions are
 settled. That motivates treating the endgame separately in the experiments: as arrows accumulate the branching
 factor collapses, and a fixed-depth search becomes cheap and accurate.}{4.0cm} \\
@@ -352,7 +352,7 @@ depth limit, or at a cutoff.}{3.85cm} \\
 \vspace{6pt}
 \noindent
 \begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
-\amzstat{4,309,329}{nodes, plain minimax} &
+\amzstat{4,309,329}{nodes, one depth-2 tree} &
 \amzstat{8,463}{nodes, alpha-beta} &
 \amzstat{99.8\%}{of the tree never visited} &
 \amzstat{2}{plies, start position} \\
@@ -429,9 +429,10 @@ actually helps is measured in Section 6.}
 \end{tabularx}
 
 \vspace{8pt}
-{\footnotesize\color{ink}Every number in this section was produced by \code{experiments/run\_experiments.py} on the
-same machine and is stored in \code{experiments/results/}. The seven positions come from one self-play game (Table
-1); each configuration was run on the same positions with the same depth, so the comparison is fair.}
+{\footnotesize\color{ink}Every number in this section was produced by the experiment runner in \code{experiments/}
+and stored in \code{results/} beside it. All of it was measured on one machine, except where a table says otherwise.
+The seven positions come from one self-play game (Table 1); each configuration was run on the same positions with
+the same depth, so the comparison is fair.}
 
 \amzsub{Branching factor}
 \noindent
@@ -458,19 +459,38 @@ observation about the heuristic.}
 \amzsub{Minimax versus alpha-beta}
 {\footnotesize\color{ink}At depth 1 the two are identical by definition (2176 nodes at the start, 0.39\,s), because
 pruning only starts to matter when there is something below the root. At depth 2 the difference is large: on the
-late positions, where plain minimax is still affordable, it visits 796 nodes against 270 for alpha-beta. On the
-starting position plain minimax at depth 2 would visit 4,309,329 nodes; that number was measured exactly by summing
-the legal-move counts of every child of the root (1 + 2176 root moves + 4,307,152 replies). Alpha-beta visits 8463
-nodes for the same depth and the same move, so the pruning removes 99.8\% of the tree.}
+late positions, where plain minimax is still affordable with $H_1$, it visits 796 nodes against 270 for alpha-beta.
+One depth-2 tree on the starting position, root included, is 4,309,329 nodes (1 + 2176 root moves + 4,307,152
+replies, calculated from the legal-move counts of every child of the root); alpha-beta visits 8463 nodes for the
+same depth and the same move, so the pruning removes 99.8\% of the tree. The program's counter reports 4,311,504
+for the same run: it counts the depth-1 pass and not the root, and 8463 is a counter figure too, so on reported
+totals the factor is 4,311,504 against 8463, about 510. Every other node count in this section is a run total
+across both passes, not one tree.}
 
 \vspace{6pt}
 \noindent\begin{minipage}{\linewidth}
-\amztabcaphere{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited and time in seconds). ``--'' means the plain-minimax run was not attempted because the projected node count would take several minutes.}
+\amztabcaphere{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited and time in seconds). ``--'' means the plain-minimax run was not attempted because $H_1$'s cost per leaf makes a run that size take minutes.}
 \resizebox{\textwidth}{!}{\input{docs/tables/tab_pruning.tex}}
 \end{minipage}
 
+\vspace{3pt}
+\noindent\begin{minipage}{\linewidth}
+\par\vspace{0pt}{\sffamily\footnotesize\bfseries\color{accent}Table 2b}\hspace{6pt}{\footnotesize\color{muted}Plain
+minimax with $H_2$ mobility on the positions of Table 2, at both depths (nodes, time, score, move).}\par\vspace{4pt}
+\resizebox{\textwidth}{!}{\setlength{\tabcolsep}{14pt}\input{docs/tables/tab_pruning_h2.tex}}
+\par\vspace{2pt}{\footnotesize\color{muted}The five depth-2 rows with ``--'' in the time column were measured later;
+those times are left out rather than mixed with the original machine's.}
+\end{minipage}
+
+\vspace{3pt}
+{\footnotesize\color{ink}Table 2b runs the same positions with $H_2$ scoring the leaves. The depth-1 node counts
+repeat Table 2 row for row (2176, 849, 569, 165, 81, 54, 23), as they must: minimax visits the whole tree, so the
+heuristic only decides the numbers on the leaves. The move does change: at depth 1 $H_1$ opens \code{g1-g5/g1},
+$H_2$ \code{g1-g7/b7}, and alpha-beta at depth 2 (Table 3) reaches the same pair, \code{g1-g5/g1} against
+\code{g1-g7/d7}, so the disagreement is in the evaluation function, not in the pruning.}
+
 \vspace{8pt}
-\amzfig{0.92\textwidth}{fig_nodes_start.png}{Nodes visited by each configuration on the starting position (log scale).}
+\amzfig{0.85\textwidth}{fig_nodes_start.png}{Nodes visited by each configuration on the starting position (log scale).}
 
 \amzsub{The two heuristic functions, applied separately}
 {\footnotesize\color{ink}Table 3 lists, for every test position, the node count, time, score and chosen move of the
@@ -484,7 +504,7 @@ The slower evaluation, a full flood fill per leaf, but it prunes much better. It
 developing move.}{3.3cm} &
 \amzcard{H2 \;\textbar\; MOBILITY}{116\,318 nodes, 1.33\,s}{%
 Cheap per leaf (0.02\,s for the whole depth-1 search) but its scores are less correlated between neighbouring
-positions, so alpha-beta cuts less. It chooses \code{g1-g7/b7}, pushing towards the opponent and cutting the long
+positions, so alpha-beta cuts less. It chooses \code{g1-g7/d7}, pushing towards the opponent and cutting the long
 diagonal.}{3.3cm} &
 \amzcard{H3 \;\textbar\; COMBINED}{116\,318 nodes, 20.95\,s}{%
 Inherits both: the same node count as $H_2$ at the start but the cost of $H_1$ per node, which makes it the slowest
@@ -527,20 +547,21 @@ afford two plies in the opening, not three.}
 \amztab{Iterative deepening with a time budget ($H_1$, alpha-beta).}{docs/tables/tab_depth.tex}
 
 \vspace{6pt}
-\amzfig{0.60\textwidth}{fig_depth.png}{Nodes searched as the time budget grows.}
+\amzfig{0.55\textwidth}{fig_depth.png}{Nodes searched as the time budget grows.}
 
 \amzsub{Playing the heuristics against each other}
-{\footnotesize\color{ink}To measure the quality of the chosen moves, three complete games were played at depth 2
-with alpha-beta, alternating colours. The second player won all three games: $H_2$ beat $H_1$ in 84 plies, $H_1$
-beat $H_2$ in 76 plies, and $H_1$ beat $H_3$ in 85 plies. Two conclusions are safe: the games are long and the board
-closes gradually, and in this small sample the colour matters more than the heuristic. A larger match is listed as
-future work.}
+{\footnotesize\color{ink}We played three head-to-head games using depth-2 alpha-beta search. In the two games
+between $H_1$ and $H_2$, Black won both: $H_2$ beat $H_1$ in 84 plies, and $H_1$ beat $H_2$ in 76 plies. In the
+third game, $H_1$ played White and beat $H_3$ in 85 plies. All three games ended when the side to move had no legal
+move. $H_1$ and $H_2$ split their two games 1--1. With just one game per colour assignment, these results do not
+establish a Black advantage or show that either heuristic is stronger. A larger comparison should use varied
+starting positions and test each pairing from both colours.}
 
 \vspace{6pt}
 \amztab{Head-to-head games at depth 2 (alpha-beta, restrict ordering).}{docs/tables/tab_games.tex}
 
 \vspace{6pt}
-\amzfig{0.45\textwidth}{fig_games.png}{Legal moves per ply in the three heuristic matches.}
+\amzfig{0.36\textwidth}{fig_games.png}{Legal moves per ply in the three heuristic matches.}
 
 \clearpage
 \clearpage
@@ -601,7 +622,7 @@ statistically.
 The project delivers a complete, playable Amazons player with a browser GUI, a terminal interface, a benchmark
 runner and a test suite.
 
-It implements minimax and alpha-beta search, three evaluation functions and three move-ordering modes, and it
+It implements minimax and alpha-beta search, three evaluation functions and four move-ordering modes, and it
 reports every configuration separately with measured node counts and times.}{4.2cm} &
 \amzcard{WHAT WAS LEARNED}{Three findings}{%
 \begin{amzlist}
@@ -647,23 +668,19 @@ Monte-Carlo tree search as a comparison, following Browne et al.\ \cite{browne} 
 \hline
 \rowcolor{sand}Report (problem, literature, references, diagrams) & Sections 1--3, Figures 1--3, references \\
 Representation of states, actions, state space & Section 2, Table 1 \\
-\rowcolor{sand}Design of heuristic 1 & Section 4.1 \\
-Design of heuristic 2 & Section 4.2 \\
-\rowcolor{sand}Minimax with heuristic 1 & Section 5.2, Table 2 \\
-Minimax with heuristic 2 & Section 5.2, Table 3 \\
-\rowcolor{sand}Alpha-beta once for each heuristic & Section 5.3, Tables 2 and 3 \\
+\rowcolor{sand}Design of heuristic 1 & Section 4, $H_1$ \\
+Design of heuristic 2 & Section 4, $H_2$ \\
+\rowcolor{sand}Minimax with heuristic 1 & Section 6, Table 2 \\
+Minimax with heuristic 2 & Section 6, Table 2b \\
+\rowcolor{sand}Alpha-beta once for each heuristic & Section 6, Tables 2 and 3 \\
 Discussion and analysis & Section 7 \\
-\rowcolor{sand}Implementation and GUI & Section 3.3, Section 6, Appendix B \\
+\rowcolor{sand}Implementation and GUI & Section 3, Section 6, Appendix B \\
 \hline
 \end{tabular}
 
-\vspace{10pt}
-{\footnotesize\color{muted}Section numbers in this table follow the original section order: 2 representation, 3
-system design, 4 heuristics, 5 algorithms, 6 experiments, 7 discussion.}
-
 \vspace{14pt}
 % ================================================================ B
-\amzbandapp{B}{How to run the program}{Four commands, no installation beyond the standard library.}
+\amzbandapp{B}{How to run the program}{Five commands, no installation beyond the standard library.}
 
 \begin{amzcode}
 \begin{verbatim}
@@ -676,12 +693,14 @@ python3 experiments/make_figures.py
 \end{amzcode}
 
 {\footnotesize\color{ink}The program needs Python 3.8 or newer; the game, the search and the GUI use only the
-standard library. \code{matplotlib} is needed only for the plots. The source files are listed in \code{README.md}.}
+standard library. \code{matplotlib} is needed only for the plots. The source files are listed in \code{README.md}.
+The runner records the jobs it has finished in \code{experiments/results/state.json}, so a stopped run continues
+where it left off; the copy shipped here starts empty, and deleting the file resets the bookkeeping.}
 
 \clearpage
 
 % ================================================================ references
-\amzbandplain{References}{Six sources, each discussed in Section 1.3 and used in the design.}
+\amzbandplain{References}{Six sources, each discussed in Section 1 and used in the design.}
 
 \begin{thebibliography}{9}
 \sloppy
@@ -692,8 +711,8 @@ Amazons,'' \emph{Theoretical Computer Science}, 2004.
 doi:10.1016/j.tcs.2002.10.005.
 \url{https://doi.org/10.1016/j.tcs.2002.10.005}
 
-\bibitem{kloetzer-endgames} J.~Kloetzer and B.~Bouzy, ``Playing Amazons
-endgames,'' \emph{ICGA Journal}, vol.~32, no.~3, 2009.
+\bibitem{kloetzer-endgames} J.~Kloetzer, H.~Iida and B.~Bouzy, ``Playing
+Amazons endgames,'' \emph{ICGA Journal}, vol.~32, no.~3, 2009.
 \url{https://helios2.mi.parisdescartes.fr/~bouzy/publications/Kloetzer-AmazonsEndgames-ICGAJournal-Sep2009.pdf}
 
 \bibitem{kloetzer-solvers} J.~Kloetzer, H.~Iida and B.~Bouzy, ``A comparative
