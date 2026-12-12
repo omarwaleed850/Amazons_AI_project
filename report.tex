@@ -592,8 +592,9 @@ and the search explores more nodes (116\,318 against 8463). The total time still
 \begin{tabularx}{\textwidth}{@{}X@{\hspace{8pt}}X@{}}
 \amzcard{QUALITY OF THE CHOSEN MOVES}{Neither heuristic dominates}{%
 The two heuristics choose different moves in the opening, and both choices are defensible: $H_1$ plays to the
-centre, $H_2$ plays to restrict the opponent. The games show that neither dominates: each won once with the same
-colour advantage, and $H_1$ beat the combined $H_3$.
+centre, $H_2$ plays to restrict the opponent. The games show that neither dominates: $H_1$ and $H_2$ split their
+two games 1--1, Black won both, and one game per colour settles neither a colour advantage nor a stronger
+heuristic. $H_1$ beat the combined $H_3$.
 
 A plausible explanation is that $H_3$ adds the two scores without any weighting, so a large territory difference can
 hide a dangerous loss of mobility. A weighted combination, or a trained weight, is the obvious next
