@@ -17,6 +17,7 @@ WHITE = r"\color{white}"
 RULE = r"\arrayrulecolor{rulegrey}"
 
 
+# SECTION: CSV HELPERS
 def rows(name):
     with open(os.path.join(RES, name)) as fh:
         return list(csv.DictReader(fh))
@@ -48,7 +49,7 @@ def write(name, text):
         fh.write(text)
 
 
-# ---------------------------------------------------------------- state space
+# SECTION: TABLE - STATE SPACE (TABLE 1)
 t = "\\begin{tabular}{lrrrrrrr}\n" + RULE + "\\hline\n"
 t += head(["Position"] + POS)
 t += "\\hline\n"
@@ -59,7 +60,7 @@ t += body(["Legal moves"] + [str(legal[p]) for p in POS], True)
 t += "\\hline\n\\end{tabular}\n"
 write("tab_space.tex", t)
 
-# ------------------------------------------------------------ pruning table
+# SECTION: TABLE - PRUNING (TABLE 2)
 t = "\\begin{tabular}{lrrrrrrr}\n" + RULE + "\\hline\n"
 t += (INK + r" & {\color{white}\sffamily\bfseries minimax, depth 1} & & "
       r"{\color{white}\sffamily\bfseries $\alpha\beta$, depth 1} & & "
@@ -78,7 +79,7 @@ for i, p in enumerate(POS):
 t += "\\hline\n\\end{tabular}\n"
 write("tab_pruning.tex", t)
 
-# ---------------------------------------- plain minimax with H2 (Table 2b)
+# SECTION: TABLE - PRUNING WITH H2 (TABLE 2B)
 # The same positions and depths as tab_pruning.tex, with H2 scoring the leaves.
 # The five depth-2 runs the original session did not attempt were measured
 # later; they live in their own CSV and are shown without a time, because the
@@ -110,7 +111,7 @@ for i, p in enumerate(POS):
 t += "\\hline\n\\end{tabular}\n"
 write("tab_pruning_h2.tex", t)
 
-# ------------------------------------------------------------- heuristics
+# SECTION: TABLE - HEURISTICS (TABLE 3)
 t = "\\begin{tabular}{llrrrr}\n" + RULE + "\\hline\n"
 t += head(["Position", "Heuristic", "nodes", "time (s)", "score", "chosen move"])
 t += "\\hline\n"
@@ -128,7 +129,7 @@ for p in POS:
 t += "\\end{tabular}\n"
 write("tab_heur.tex", t)
 
-# --------------------------------------------------------------- ordering
+# SECTION: TABLE - ORDERING (TABLE 4)
 t = "\\begin{tabular}{lrrrr}\n" + RULE + "\\hline\n"
 t += head(["Position", "none", "static", "restrict", "history"])
 t += "\\hline\n"
@@ -142,7 +143,7 @@ for i, p in enumerate(("start", "p20")):
 t += "\\hline\n\\end{tabular}\n"
 write("tab_order.tex", t)
 
-# ------------------------------------------------------- iterative deepening
+# SECTION: TABLE - TIME BUDGET (TABLE 5)
 t = "\\begin{tabular}{lrrrr}\n" + RULE + "\\hline\n"
 t += head(["Position", "budget (s)", "depth completed", "nodes", "time (s)"])
 t += "\\hline\n"
@@ -152,7 +153,7 @@ for i, r in enumerate(rows("depth.csv")):
 t += "\\hline\n\\end{tabular}\n"
 write("tab_depth.tex", t)
 
-# ------------------------------------------------------------------- games
+# SECTION: TABLE - GAMES (TABLE 6)
 if os.path.exists(os.path.join(RES, "games.csv")):
     t = "\\begin{tabular}{llllrrr}\n" + RULE + "\\hline\n"
     t += head(["Game", "White", "Black", "Winner", "plies", "total (s)", "s/move"])

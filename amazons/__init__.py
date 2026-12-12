@@ -10,4 +10,5 @@ play        terminal (text) interface
 gui         browser interface (basic GUI with inputs and outputs)
 """
 
+# SECTION: PACKAGE
 __version__ = "1.0"

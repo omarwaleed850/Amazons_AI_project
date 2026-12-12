@@ -6,6 +6,8 @@ arrival square, again like a queen.  The arrow square is blocked for the rest
 of the game.  A player with no legal move loses.
 """
 
+# SECTION: CONSTANTS AND TABLES
+# A square index is row*10 + col, with row 0 the top row (rank 10).
 EMPTY = 0
 WHITE = 1
 BLACK = 2
@@ -57,6 +59,7 @@ def _build_between():
 BETWEEN = _build_between()
 
 
+# SECTION: SQUARES AND MOVES
 def square_name(sq):
     """Human readable algebraic name of a square, e.g. 63 -> 'd4'."""
     r, c = divmod(sq, N)
@@ -79,6 +82,12 @@ def parse_square(text):
 
 
 def encode_move(frm, to, arrow):
+    """Pack one turn into a single integer: frm*10000 + to*100 + arrow.
+
+    Two digits per square is enough because a square index runs 0..99, and one
+    integer keeps a move cheap to store, sort and pass around.  decode_move
+    unpacks it again.
+    """
     return frm * 10000 + to * 100 + arrow
 
 
@@ -111,7 +120,7 @@ class Board:
                     amazons[BLACK].append(sq)
         self.amazons = {WHITE: list(amazons[WHITE]), BLACK: list(amazons[BLACK])}
 
-    # ------------------------------------------------------------------ setup
+    # SECTION: BOARD - SETUP
     @classmethod
     def initial(cls):
         cells = bytearray(SIZE)
@@ -124,7 +133,7 @@ class Board:
     def copy(self):
         return Board(self.cells, self.to_move, self.amazons, self.ply)
 
-    # ------------------------------------------------------------- generation
+    # SECTION: BOARD - MOVE GENERATION
     def legal_moves(self):
         """Every legal move for the side to move, as encoded integers."""
         cells = self.cells
@@ -135,6 +144,8 @@ class Board:
                 for d in ray:
                     if cells[d]:
                         break
+                    # Lift the amazon while the arrow squares are counted, so an
+                    # arrow may land on the square the amazon has just left.
                     cells[a] = EMPTY
                     cells[d] = self.to_move
                     for ray2 in RAYS[d]:
@@ -168,7 +179,7 @@ class Board:
         return False
 
     def moves_from(self, frm):
-        """Legal destinations for the amazon on `frm` (used by the GUI)."""
+        """Legal destinations for the amazon on `frm` for the side to move."""
         cells = self.cells
         if cells[frm] != self.to_move:
             return []
@@ -181,7 +192,7 @@ class Board:
         return out
 
     def arrows_from(self, frm, to):
-        """Legal arrow squares after moving frm -> to (used by the GUI)."""
+        """Legal arrow squares after moving frm -> to."""
         cells = self.cells
         if cells[frm] != self.to_move or cells[to] != EMPTY:
             return []
@@ -195,12 +206,15 @@ class Board:
         out = []
         for ray in RAYS[to]:
             for t in ray:
-                if t != frm and cells[t]:
+                if t != frm and cells[t]:   # frm is empty now: the arrow may go there
                     break
                 out.append(t)
         return out
 
-    # --------------------------------------------------------------- movement
+    # SECTION: BOARD - MAKE AND UNMAKE
+    # make and unmake are exact inverses - the cells, the amazon list, the side
+    # to move and the ply - so the search can walk the tree on one board.
+    # 3 - player flips between WHITE (1) and BLACK (2).
     def make(self, move):
         frm, to, arrow = decode_move(move)
         player = self.to_move
@@ -228,7 +242,7 @@ class Board:
     def push(self, frm, to, arrow):
         self.make(encode_move(frm, to, arrow))
 
-    # ---------------------------------------------------------------- display
+    # SECTION: BOARD - TEXT AND DISPLAY
     def ascii(self):
         chars = {EMPTY: ".", WHITE: "O", BLACK: "X", ARROW: "*"}
         rows = []

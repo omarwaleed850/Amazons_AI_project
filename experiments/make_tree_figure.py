@@ -3,6 +3,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+# SECTION: TREE FIGURE
 INK, ACC, GREY = "#1b2a41", "#a6622a", "#b9b2a4"
 
 fig, ax = plt.subplots(figsize=(5.0, 3.0), dpi=240)

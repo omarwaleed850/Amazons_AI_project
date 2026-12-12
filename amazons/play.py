@@ -8,8 +8,8 @@ Examples
     python -m amazons.play --selfplay --plies 30  # AI against AI, no input
 
 Moves are typed either as one token (d1-d4/f5) or as three tokens
-(d1 d4 f5).  'board' prints the position, 'undo' takes back a full turn,
-'quit' leaves.
+(d1 d4 f5).  'board' prints the position, 'quit' leaves, and 'undo' says it is
+not supported here: the browser GUI has the undo button.
 """
 
 import argparse
@@ -19,7 +19,12 @@ from .agent import Agent
 from .board import Board, decode_move, encode_move, move_name, parse_square, square_name, WHITE, BLACK
 
 
+# SECTION: MOVE PARSING
 def parse_move(text, board):
+    """Accept 'd1-d4/f5' or 'd1 d4 f5' and return one encoded move.
+
+    The board argument is unused; main() checks legality.
+    """
     text = text.strip().lower().replace(" ", "-")
     parts = [p for p in text.replace("-", " ").replace("/", " ").split() if p]
     if len(parts) != 3:
@@ -28,6 +33,7 @@ def parse_move(text, board):
     return encode_move(frm, to, arrow)
 
 
+# SECTION: OUTPUT
 def print_state(board, last=None):
     print()
     print(board.ascii())
@@ -37,6 +43,7 @@ def print_state(board, last=None):
         print("Last move: %s" % last)
 
 
+# SECTION: THE GAME LOOP
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Play the Game of the Amazons against the AI.")
     parser.add_argument("--human", choices=["white", "black", "none"], default="white")

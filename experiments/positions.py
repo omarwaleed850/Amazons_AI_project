@@ -5,6 +5,8 @@ O = white amazon, X = black amazon, * = arrow, . = empty.
 They come from one self-play game (territory heuristic, 0.6 s/move).
 """
 
+# SECTION: TEST POSITIONS
+# Keyed by the position names the experiment runner and the report tables use.
 POSITIONS = {
     "start": """\
 ...X..X...

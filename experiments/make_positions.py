@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WANTED = {0: "start", 10: "p10", 20: "p20", 30: "p30", 40: "p40", 50: "p50", 60: "p60"}
 
 
+# SECTION: POSITION GENERATOR
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--time", type=float, default=0.6)

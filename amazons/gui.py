@@ -18,12 +18,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .agent import Agent
 from .board import Board, BLACK, WHITE, encode_move, move_name
 
+# SECTION: THE PAGE (CSS, HTML, JAVASCRIPT)
+# One HTML string with its own CSS and JavaScript.  The JavaScript computes
+# nothing about the game: it draws what the server sends and posts the player's
+# choices to the /api/ endpoints further down.
 PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Game of the Amazons - AI player</title>
 <style>
+/* SECTION: PAGE - CSS */
   :root { --light:#e8d3a9; --dark:#8a5a2b; --bg:#1d1f24; --panel:#262a31; --text:#e9e6e0; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -69,6 +74,7 @@ PAGE = r"""<!DOCTYPE html>
   .thinking { color:#d9b64a; }
 </style>
 </head>
+<!-- SECTION: PAGE - HTML -->
 <body>
 <header>
   <h1>Game of the Amazons</h1>
@@ -120,9 +126,11 @@ PAGE = r"""<!DOCTYPE html>
   </aside>
 </main>
 <script>
+// SECTION: PAGE - JAVASCRIPT
 const N = 10;
 let state = null, selected = null, dest = null, busy = false, lastError = '';
 
+// The page holds one copy of the server's state and redraws itself from it.
 const boardEl = document.getElementById('board');
 const statusEl = document.getElementById('status');
 const statsEl = document.getElementById('stats');
@@ -142,6 +150,7 @@ function buildBoard() {
   }
 }
 
+// Draw the board, the status line, the statistics and the log from `state`.
 function render() {
   if (!state) return;
   const cells = state.board;
@@ -208,6 +217,9 @@ async function api(path, body) {
   render();
 }
 
+// One click does one of three things: pick an amazon, pick a destination for it,
+// or shoot the arrow from a highlighted square; clicking the chosen destination
+// again clears the selection.  The legal lists come from the server's state.
 function onClick(sq) {
   if (!state || busy || state.game_over || state.to_move !== state.human) return;
   const cells = state.board;
@@ -232,6 +244,7 @@ function onClick(sq) {
 
 let arrows = [];
 const _render = render;
+// Keep the arrow hints in step with the current selection before drawing.
 render = function() {
   if (state && selected !== null && dest !== null) {
     arrows = (state.legal || []).filter(m => Math.floor(m / 10000) === selected &&
@@ -265,6 +278,9 @@ api('/api/state', {});
 """
 
 
+# SECTION: GAME
+# One position, one agent, and the text the page shows.  state() is everything
+# the page ever receives, so anything it needs has to be in that dictionary.
 class Game(object):
     """Holds the current game and answers the GUI's requests."""
 
@@ -289,7 +305,7 @@ class Game(object):
         self.stats = ""
         self.message = self._turn_message()
 
-    # ------------------------------------------------------------- utilities
+    # SECTION: GAME - UTILITIES
     def _turn_message(self):
         side = "White" if self.board.to_move == WHITE else "Black"
         if not self.board.has_moves():
@@ -309,9 +325,11 @@ class Game(object):
                     move_name(result.best_move) if result.best_move is not None else "-"))
 
     def state(self):
+        """The whole page state: board, side to move, legal moves, stats, settings."""
         legal = []
         if not self.board.has_moves():
             self.message = self._turn_message()
+        # Hints are offered only on the human's turn; the page draws them.
         if self.board.to_move == self.human:
             legal = self.board.legal_moves()
         return {
@@ -333,7 +351,7 @@ class Game(object):
             },
         }
 
-    # ---------------------------------------------------------------- actions
+    # SECTION: GAME - ACTIONS
     def human_move(self, frm, to, arrow):
         move = encode_move(int(frm), int(to), int(arrow))
         if move not in self.board.legal_moves():
@@ -355,6 +373,7 @@ class Game(object):
         return self.state()
 
     def undo(self):
+        # Two plies: the human's move and the AI's reply.
         for _ in range(2):
             if self.history:
                 move = self.history.pop()
@@ -379,6 +398,10 @@ class Game(object):
 GAME = Game()
 
 
+# SECTION: HTTP HANDLER
+# The page on GET, and five POST endpoints: /api/state, /api/new, /api/move,
+# /api/ai and /api/undo.  Each POST answers with the whole state, so the page
+# never merges a patch; a rejected action answers 400 with {"error": ...}.
 class Handler(BaseHTTPRequestHandler):
     server_version = "AmazonsGUI/1.0"
 
@@ -407,6 +430,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             payload = {}
         try:
+            # One request at a time: an AI move holds the lock until it returns.
             with GAME.lock:
                 if self.path == "/api/state":
                     state = GAME.state()
@@ -437,6 +461,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, json.dumps({"error": str(exc)}))
 
 
+# SECTION: COMMAND LINE
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Browser GUI for the Amazons player.")
     parser.add_argument("--port", type=int, default=8000)

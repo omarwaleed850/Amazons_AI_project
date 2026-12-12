@@ -3,6 +3,7 @@
 from .search import Searcher
 
 
+# SECTION: AGENT
 class Agent(object):
     """Chooses moves for one side with a configured search."""
 
@@ -17,6 +18,8 @@ class Agent(object):
             "alphabeta" if pruning else "minimax", heuristic, depth)
 
     def choose(self, board):
+        # A fresh Searcher for every move: no ordering history or counters
+        # are carried from one move to the next.
         searcher = Searcher(depth=self.depth, heuristic=self.heuristic,
                             ordering=self.ordering, pruning=self.pruning,
                             time_limit=self.time_limit)

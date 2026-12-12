@@ -6,6 +6,7 @@ from amazons.search import Searcher
 from amazons import heuristics
 
 
+# SECTION: RULES TESTS
 class TestRules(unittest.TestCase):
     def test_start_branching_factor(self):
         self.assertEqual(len(Board.initial().legal_moves()), 2176)
@@ -46,6 +47,7 @@ class TestRules(unittest.TestCase):
         self.assertIsNone(result.best_move)
 
 
+# SECTION: HEURISTIC TESTS
 class TestHeuristics(unittest.TestCase):
     def test_territory_is_zero_at_start(self):
         board = Board.initial()
@@ -61,6 +63,7 @@ class TestHeuristics(unittest.TestCase):
         self.assertLess(after, before)
 
 
+# SECTION: SEARCH TESTS
 class TestSearch(unittest.TestCase):
     def test_alpha_beta_matches_minimax(self):
         board = Board.initial()

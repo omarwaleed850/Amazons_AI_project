@@ -15,6 +15,7 @@ for i in range(10):
                                    facecolor=SAND if (i + j) % 2 else DARK,
                                    edgecolor="none"))
 
+# SECTION: TURN FIGURE
 def sq(name):
     f = "abcdefghij".index(name[0])
     return f, int(name[1:]) - 1

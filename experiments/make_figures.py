@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "results")
 FIG = os.path.join(os.path.dirname(HERE), "figures")
 os.makedirs(FIG, exist_ok=True)
+# SECTION: STYLE
 plt.rcParams.update({"font.size": 8.5, "figure.dpi": 220, "axes.grid": True,
                      "grid.alpha": .25, "grid.color": "#cbc4b8",
                      "axes.edgecolor": "#8d8d8d", "axes.labelcolor": "#1b2a41",
@@ -15,18 +16,19 @@ plt.rcParams.update({"font.size": 8.5, "figure.dpi": 220, "axes.grid": True,
                      "axes.spines.top": False, "axes.spines.right": False})
 INK, ACC, GREEN = "#1b2a41", "#a6622a", "#5f7f6a"
 
+# SECTION: FIGURES
 def rows(name):
     with open(os.path.join(RES, name)) as fh:
         return list(csv.DictReader(fh))
 
-# 1. branching factor along the self-play game
+# SECTION: FIGURE 1 - BRANCHING FACTOR
 b = rows("branching.csv")
 plt.figure(figsize=(5.2, 3.0))
 plt.plot([int(r["ply"]) for r in b], [int(r["legal_moves"]) for r in b], color=INK)
 plt.xlabel("ply"); plt.ylabel("legal moves")
 plt.tight_layout(); plt.savefig(os.path.join(FIG, "fig_branching.png")); plt.close()
 
-# 2. nodes and time per configuration at the start position
+# SECTION: FIGURE 2 - NODES AND TIME PER CONFIGURATION
 bench = rows("bench.csv")
 order = ["minimax-none-d1", "ab-none-d1", "ab-none-d2", "minimax-H1-d1", "ab-H1-d1",
          "ab-H1-d2", "minimax-H2-d1", "ab-H2-d1", "ab-H2-d2", "ab-H3-d2"]
@@ -46,7 +48,7 @@ for pos, fname, title in (("start", "fig_nodes_start.png", "Nodes visited, start
         ax.text(i, v * 1.15, "%d" % v, ha="center", fontsize=6.5)
     plt.tight_layout(); plt.savefig(os.path.join(FIG, fname)); plt.close()
 
-# 3. time per configuration at the start position
+# SECTION: FIGURE 3 - TIME PER CONFIGURATION
 vals = []
 for cfg in order:
     r = [x for x in bench if x["config"] == cfg and x["position"] == "start"]
@@ -56,7 +58,7 @@ plt.bar(range(len(order)), vals, color=ACC)
 plt.yscale("log"); plt.xticks(range(len(order)), order, rotation=35, ha="right", fontsize=7.5)
 plt.ylabel("seconds (log)"); plt.tight_layout(); plt.savefig(os.path.join(FIG, "fig_time_start.png")); plt.close()
 
-# 4. move ordering
+# SECTION: FIGURE 4 - MOVE ORDERING
 o = rows("ordering.csv")
 modes = ["none", "static", "restrict", "history"]
 fig, ax = plt.subplots(figsize=(5.0, 2.8))
@@ -69,7 +71,7 @@ ax.set_xticks([j + w / 2 for j in range(4)]); ax.set_xticklabels(modes)
 ax.set_ylabel("nodes");  ax.legend()
 plt.tight_layout(); plt.savefig(os.path.join(FIG, "fig_ordering.png")); plt.close()
 
-# 5. iterative deepening against the clock
+# SECTION: FIGURE 5 - ITERATIVE DEEPENING
 d = rows("depth.csv")
 fig, ax = plt.subplots(figsize=(5.0, 2.8))
 for pos, marker in (("start", "o"), ("p10", "s"), ("p20", "^")):
@@ -80,7 +82,7 @@ for pos, marker in (("start", "o"), ("p10", "s"), ("p20", "^")):
 ax.set_xlabel("time budget (s)"); ax.set_ylabel("nodes searched"); ax.legend()
 plt.tight_layout(); plt.savefig(os.path.join(FIG, "fig_depth.png")); plt.close()
 
-# 6. games
+# SECTION: FIGURE 6 - GAMES
 games = []
 for name in sorted(os.listdir(RES)):
     if name.startswith("game_") and name.endswith(".json"):

@@ -11,6 +11,9 @@ import time
 from .board import BETWEEN, N, SIZE, decode_move
 from . import heuristics
 
+# SECTION: CONSTANTS
+# MATE is far above any heuristic score, so a mate always beats a positional
+# score; INF is only a window bound for alpha and beta.
 INF = 10 ** 9
 MATE = 10 ** 6
 
@@ -56,8 +59,9 @@ class Searcher(object):
         self.history = [[0] * SIZE for _ in range(SIZE)]
         self.deadline = None
 
-    # ------------------------------------------------------------- interface
+    # SECTION: SEARCH - DRIVER
     def search(self, board):
+        """Deepen from depth 1 to self.depth and return a SearchResult."""
         start = time.perf_counter()
         self.nodes = 0
         self.cutoffs = 0
@@ -75,6 +79,10 @@ class Searcher(object):
         # move instead of None, so the GUI never stalls with no move to play.
         self._partial_best_move = None
         self._partial_best_score = None
+        # Iterative deepening: run depth 1, then 2, and so on, keeping the last
+        # pass that finished.  self.nodes is reset once, before this loop, and
+        # only _search adds to it, so the total includes the calls made by every
+        # pass and does not include the root.
         for depth in range(1, self.depth + 1):
             try:
                 score, move, n_moves = self._root(board, depth)
@@ -84,7 +92,7 @@ class Searcher(object):
                     best_score = self._partial_best_score
                 break
             best_move, best_score = move, score
-            completed = depth
+            completed = depth              # the deepest pass that returned
             branching = n_moves
             if abs(score) > MATE - 100:
                 break  # a forced mate was found, deeper search cannot help
@@ -95,8 +103,9 @@ class Searcher(object):
                             heuristic=self.heuristic, ordering=self.ordering,
                             pruning=self.pruning, branching=branching)
 
-    # ------------------------------------------------------------------ root
+    # SECTION: SEARCH - ROOT
     def _root(self, board, depth):
+        """Search every root move at `depth`: (score, best move, branching)."""
         moves = board.legal_moves()
         n_moves = len(moves)
         if not moves:
@@ -123,13 +132,18 @@ class Searcher(object):
                 alpha = best
         return best, best_move, n_moves
 
-    # ------------------------------------------------------------- recursion
+    # SECTION: SEARCH - RECURSION
     def _search(self, board, depth, alpha, beta, ply):
+        """Negamax with optional alpha-beta; raises SearchTimeout at the deadline."""
         self.nodes += 1
+        # The clock is checked every 512 visited nodes, so this is not a hard
+        # wall-clock cutoff: the search can finish a few nodes after its budget.
         if self.deadline is not None and (self.nodes & 511) == 0:
             if time.perf_counter() > self.deadline:
                 raise SearchTimeout()
 
+        # A loss scores -MATE + ply, so the winner prefers the quickest mate and
+        # the loser the latest one.
         if depth <= 0:
             if not board.has_moves():
                 return -MATE + ply
@@ -167,7 +181,7 @@ class Searcher(object):
                 break
         return best
 
-    # --------------------------------------------------------------- ordering
+    # SECTION: SEARCH - MOVE ORDERING
     def _order(self, board, moves, depth, root=False):
         """Sort moves best-first.  Three modes:
         'static'   - central destination and arrow squares first

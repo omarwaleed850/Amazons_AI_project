@@ -31,9 +31,7 @@ RES = os.path.join(HERE, "results")
 os.makedirs(RES, exist_ok=True)
 STATE_PATH = os.path.join(RES, "state.json")
 
-# ---------------------------------------------------------------------------
-# Experiment definitions
-# ---------------------------------------------------------------------------
+# SECTION: EXPERIMENT DEFINITIONS
 
 BENCH_CONFIGS = [
     dict(id="minimax-none-d1", pruning=False, heuristic="none", depth=1, positions="all"),
@@ -71,9 +69,7 @@ FIELDS = ["suite", "key", "position", "config", "algorithm", "heuristic", "depth
           "best_move", "legal_moves", "ply"]
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
+# SECTION: STATE, CSV AND ROWS
 
 def load_state():
     if os.path.exists(STATE_PATH):
@@ -140,9 +136,7 @@ def row_from_result(suite, key, pos_name, board, cfg, result):
     }
 
 
-# ---------------------------------------------------------------------------
-# Suites
-# ---------------------------------------------------------------------------
+# SECTION: SUITES
 
 def suite_bench(state, budget, start):
     rows = []
@@ -288,6 +282,7 @@ SUITES = {"bench": suite_bench, "ordering": suite_ordering,
           "depth": suite_depth, "games": suite_games}
 
 
+# SECTION: COMMAND LINE
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--suite", default="bench", choices=list(SUITES) + ["all"])
