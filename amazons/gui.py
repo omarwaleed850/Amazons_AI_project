@@ -139,6 +139,7 @@ button:hover{filter:brightness(1.1)}button.secondary{background:#3a4250}button:d
 // SECTION: PAGE - JAVASCRIPT
 const N = 10;
 let state = null, selected = null, dest = null, busy = false, lastError = '';
+let pending = null;   // the move just played, drawn at once while the AI thinks
 
 // The page holds one copy of the server's state and redraws itself from it.
 const boardEl = document.getElementById('board');
@@ -171,7 +172,10 @@ function calc() {
 function el(tag, cls) { const e = document.createElement(tag); e.className = cls; return e; }
 function render() {
   if (!state) return;
-  const {dests, arrows} = calc(), cells = state.board, own = state.arrow_owner || [], last = state.last_move || [];
+  const {dests, arrows} = calc(), cells = state.board, own = state.arrow_owner || [];
+  // While the reply is in flight the move just played is drawn from `pending`,
+  // so the piece and its arrow appear the moment the arrow square is clicked.
+  const last = pending ? [pending.frm, pending.to, pending.arrow] : (state.last_move || []);
   const mineTurn = state.to_move === state.human && !busy && !state.game_over;
   for (let sq = 0; sq < 100; sq++) {
     const e = boardEl.children[sq], r = Math.floor(sq / N), c = sq % N;
@@ -182,8 +186,10 @@ function render() {
     let v = cells[sq];
     if (dest !== null && sq === selected) v = 0;
     else if (dest !== null && sq === dest) v = state.human;
+    if (pending) { if (sq === pending.frm) v = 0; else if (sq === pending.to) v = state.human; }
+    const pa = !!pending && sq === pending.arrow;
     if (v === 1 || v === 2) e.appendChild(el('div', 'piece ' + (v === 1 ? 'white' : 'black')));
-    else if (v === 3) e.appendChild(el('div', 'arrow ' + (own[sq] === 1 ? 'w' : 'b')));
+    else if (v === 3 || pa) e.appendChild(el('div', 'arrow ' + ((pa ? state.human === 1 : own[sq] === 1) ? 'w' : 'b')));
     if (last.includes(sq)) e.classList.add(sq === last[2] ? 'lastA' : 'last');
     if ((sq === selected && dest === null) || (dest !== null && sq === dest)) e.classList.add('sel');
     if (dest === null ? dests.includes(sq) : arrows.includes(sq)) e.classList.add(dest === null ? 'hint' : 'hintA');
@@ -226,7 +232,7 @@ async function api(path, body) {
   } else {
     lastError = (data && data.error) ? data.error : ('request failed (' + res.status + ')');
   }
-  busy = false;
+  busy = false; pending = null;
   selected = null; dest = null;
   render();
 }
@@ -239,8 +245,9 @@ function onClick(sq) {
   const cells = state.board, {dests, arrows} = calc();
   if (dest !== null && sq === dest) { dest = null; render(); return; }
   if (dest !== null && arrows.includes(sq)) {
-    busy = true; render();
-    api('/api/move', {frm: selected, to: dest, arrow: sq});
+    const mv = {frm: selected, to: dest, arrow: sq};
+    pending = mv; selected = null; dest = null; busy = true; render();
+    api('/api/move', mv);
     return;
   }
   if (cells[sq] === state.human) {
