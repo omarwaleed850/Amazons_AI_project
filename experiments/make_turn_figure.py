@@ -1,4 +1,4 @@
-"""Diagram of one turn: amazon d1-d4, then arrow d4-f5."""
+"""Diagram of one turn: amazon d1-d4, then arrow d4-f6."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -45,8 +45,8 @@ ax.add_patch(FancyArrowPatch((x1, y1 + 0.34), (x2, y2 - 0.40),
                              color=ACC, lw=2.0, zorder=5))
 ax.add_patch(Circle((x2, y2), 0.34, facecolor="white", edgecolor=ACC, lw=1.6, zorder=3))
 
-# the arrow d4 -> f5
-x3, y3 = centre("f5")
+# the arrow d4 -> f6
+x3, y3 = centre("f6")
 ax.add_patch(FancyArrowPatch((x2 + 0.30, y2 + 0.18), (x3 - 0.28, y3 - 0.16),
                              arrowstyle="-|>", mutation_scale=11,
                              color=INK, lw=1.6, ls=(0, (2.2, 1.6)), zorder=5))

@@ -7,7 +7,7 @@
 \begin{minipage}{\linewidth}\centering
 \includegraphics[width=\linewidth]{fig_turn.png}
 \par\vspace{2pt}
-\amzfigcaphere{One turn: the amazon on d1 moves to d4, then shoots an arrow from d4 to f5. The arrow square is blocked for the rest of the game.}
+\amzfigcaphere{One turn: the amazon on d1 moves to d4, then shoots an arrow from d4 to f6. The arrow square is blocked for the rest of the game.}
 \end{minipage}\end{minipage}\hfill
 \begin{minipage}[t]{0.57\textwidth}
 \vspace{0pt}
@@ -105,6 +105,23 @@ Which algorithm, which heuristic, how deep, how long.}{2.9cm} &
 Calls the heuristics at the leaves.}{2.9cm} \\
 \end{tabularx}
 
+\amzsub{Inputs, outputs and constraints}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+\amzcard{INPUTS}{What the program receives}{%
+The player's settings (side, algorithm, heuristic, depth, time limit) and each human move as three squares:
+\emph{from}, \emph{to} and \emph{arrow}. Illegal moves are rejected against the generated legal-move list,
+so the interface can never put the board into an illegal state.}{3.6cm} &
+\amzcard{OUTPUTS}{What the program returns}{%
+The updated board after every move, the program's chosen move, and its search statistics (nodes visited,
+time, score, completed depth). At the end it reports the winner: the side that cannot move loses.}{3.6cm} &
+\amzcard{CONSTRAINTS}{What limits the design}{%
+A 10$\times$10 board with 2176 legal opening moves makes deep search expensive, so depth and time limit are
+user settings rather than fixed values. The game, search and GUI use only the Python standard library;
+\texttt{matplotlib} is needed only for experiment plots.}{3.6cm} \\
+\end{tabularx}
+
 \amzsub{Graphical user interface}
 
 \noindent
@@ -134,9 +151,11 @@ return a single number: positive means the side to move is better off.}
 Start a breadth-first search from the four amazons. From every reached square, expand along the eight queen
 directions until a piece or an arrow blocks the ray; every empty square reached is counted once.
 
-\[H_1(s) = |\mathrm{Reach}(\text{white})| - |\mathrm{Reach}(\text{black})|\]
+\[H_1(s) = |\mathrm{Reach}(\text{side to move})| - |\mathrm{Reach}(\text{opponent})|\]
 
-This is the ``distance-based flood-fill / BFS'' territory evaluation asked for in the project description. It is
+A square that both sides can reach is counted for both, so $H_1$ measures the gap in reachable space rather
+than exclusively owned territory. This is the ``distance-based flood-fill / BFS'' territory evaluation asked for
+in the project description. It is
 cheap (at most a few hundred ray steps), it changes smoothly as pieces move, and it captures the real objective of
 the game.
 
@@ -145,9 +164,9 @@ cut off from each other, and it does not notice that the opponent is about to be
 \amzcard{HEURISTIC 2 \;\textbar\; MOBILITY}{Queen moves available}{%
 Count how many queen moves each side's amazons have, ignoring the arrow step.
 
-\[H_2(s) = \mathrm{Mob}(\text{white}) - \mathrm{Mob}(\text{black})\]
+\[H_2(s) = \mathrm{Mob}(\text{side to move}) - \mathrm{Mob}(\text{opponent})\]
 
-$\mathrm{Mob}$ sums, over the four amazons, the number of empty squares reachable in one queen move. Mobility is
+$\mathrm{Mob}$ sums, over the four amazons, the number of empty squares reachable in one queen move; a square reachable by two amazons is counted twice, because it represents two distinct options. Mobility is
 the classical game-playing heuristic: a side with many options can keep the initiative, a side with few options is
 close to being trapped. It is cheaper than $H_1$ because it stops at the first blocker in each direction and never
 marks squares.
