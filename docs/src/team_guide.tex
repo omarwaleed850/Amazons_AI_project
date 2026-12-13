@@ -334,7 +334,7 @@ amazon is a loss.}{0pt} \\
 \begin{amzlist}
 \item The constants: \cn{EMPTY}, \cn{WHITE}, \cn{BLACK}, \cn{ARROW}, \cn{N}, \cn{SIZE}, \cn{DIRECTIONS}, and the two start tuples.
 \item \cn{_build_rays()} and \cn{_build_between()}. Check that \cn{RAYS[63]} has eight rays and that a corner square has three.
-\item The encoding helpers, so you can read any move: \cn{move_name(encode_move(d1, d4, f5))} must print \cn{d1-d4/f6}.
+\item The encoding helpers, so you can read any move: \cn{move_name(encode_move(d1, d4, f6))} must print \cn{d1-d4/f6}.
 \item \cn{Board.__init__}, \cn{initial()}, \cn{copy()}. Print \cn{Board.initial().ascii()} and compare it with the printed board in the report.
 \item \cn{legal_moves()}: for each amazon, walk each ray; for each empty destination, move the piece on the board and walk the rays again from there. Moving the piece instead of copying the board is what makes it fast enough.
 \item \cn{make()} and \cn{unmake()} as exact inverses, then the round-trip test.
@@ -915,7 +915,7 @@ expect:} show the selected square and the legal arrows clearly, or the marker wi
 
 \amzsummarypage
 {You own the report: the eight sections, the literature, the tables and figures, and the mapping to the marking scheme.}
-{\cn{report.tex} and its four parts, the six sources, the assembled \cn{report.pdf} (19 pages).}
+{\cn{report.tex} and its four parts, the six sources, the assembled \cn{report.pdf} (20 pages).}
 {The CSVs and plots from role 4, the screenshots from role 5, the memo from role 3. The method sections can be written
 before any of them, straight from the code.}
 {\cn{report.pdf} to role 7, which writes the manual and the study guide from it.}
@@ -993,11 +993,11 @@ and an appendix that proves the marking scheme is covered.}{0pt} \\
 sh docs/build.sh
 \end{verbatim}
 \end{amzcode}
-\amznote{Three lines come back: report, documentation and study\_guide, each with its error count and page count. The
-report is 19 pages and every line says errors=0.}
+\amznote{Five lines come back: report, documentation, study\_guide, team\_guide and team\_guide\_ar, each with its
+error count and page count. The report is 20 pages and every line says errors=0.}
 
 \amzsub{5 \;\textperiodcentered\; Done means}
-\amzcheck{\cn{sh docs/build.sh} prints errors=0 for all three documents, and 19 pages for the report.}
+\amzcheck{\cn{sh docs/build.sh} prints errors=0 for all four \LaTeX{} documents and the Arabic guide, and 20 pages for the report.}
 \amzcheck{The eight sections are all present, in the order the brief uses.}
 \amzcheck{Every table is a \cn{docs/tables} file placed with \cn{\textbackslash amztab}: no number is typed in the prose.}
 \amzcheck{Six sources are cited and each one is discussed in the text, with a URL or a DOI in the list.}
@@ -1042,7 +1042,7 @@ way to lose marks in the viva, and the hardest to notice.} \\
 \amzsummarypage
 {You own everything around the report: the plain-language manual, the revision notes, the cover sheet, the repository and
 the rehearsal.}
-{\cn{documentation.pdf} (5 pages), \cn{study_guide.pdf} (5 pages), the cover sheet, \cn{README.md}, and
+{\cn{documentation.pdf} (6 pages), \cn{study_guide.pdf} (5 pages), the cover sheet, \cn{README.md}, and
 \cn{docs/viva_prep.md}, the twelve questions the marker is likely to ask with the team's answers.}
 {\cn{report.pdf} from role 6, and the running program from role 5 so the manual can describe what is actually on screen.}
 {The submission to the marker: one folder, the four PDFs, the code, and the repository link.}

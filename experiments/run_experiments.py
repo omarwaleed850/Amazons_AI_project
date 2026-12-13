@@ -138,10 +138,12 @@ def row_from_result(suite, key, pos_name, board, cfg, result):
 
 # SECTION: SUITES
 
-def suite_bench(state, budget, start):
+def suite_bench(state, budget, start, only=(), positions=None):
     rows = []
     for cfg in BENCH_CONFIGS:
-        for pos_name in position_list(cfg["positions"]):
+        if only and cfg["id"] not in only:
+            continue
+        for pos_name in position_list(positions or cfg["positions"]):
             key = "bench|%s|%s" % (cfg["id"], pos_name)
             if key in state["done"]:
                 continue
@@ -287,12 +289,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--suite", default="bench", choices=list(SUITES) + ["all"])
     parser.add_argument("--budget", type=float, default=100.0)
+    parser.add_argument("--config", action="append", default=[],
+                        help="bench: run only these config ids (repeatable)")
+    parser.add_argument("--positions", default=None,
+                        help="bench: override the positions of the selected configs")
     args = parser.parse_args()
     state = load_state()
     start = time.time()
     names = list(SUITES) if args.suite == "all" else [args.suite]
     for name in names:
-        done = SUITES[name](state, args.budget, start)
+        extra = {}
+        if name == "bench":
+            extra = dict(only=tuple(args.config), positions=args.positions)
+        done = SUITES[name](state, args.budget, start, **extra)
         print("[%s] %s after %.0f s" % (name, "complete" if done else "paused", time.time() - start), flush=True)
         if not done:
             return

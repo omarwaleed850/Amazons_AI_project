@@ -71,13 +71,6 @@ search(board, depth, alpha, beta, ply):
 \end{amzcode}
 
 \vspace{9pt}
-\noindent\begin{minipage}{\linewidth}\centering
-\includegraphics[width=0.92\textwidth]{flow_search.png}
-\par\vspace{2pt}
-\amzfigcaphere{Flowchart of one search: generate, order, recurse with the alpha-beta window, and score the leaves.}
-\end{minipage}
-
-\vspace{9pt}
 {\sffamily\footnotesize\bfseries\color{accent}MOVE ORDERING \;\textbar\; FOUR MODES, COMPARED IN SECTION 6}
 
 \vspace{5pt}
@@ -151,8 +144,8 @@ observation about the heuristic.}
 {\footnotesize\color{ink}At depth 1 the two are identical by definition (2176 nodes at the start, 0.39\,s), because
 pruning only starts to matter when there is something below the root. At depth 2 the difference is large: on the
 late positions plain minimax visits 796 nodes against 270 for alpha-beta, and even the starting position is now
-measured in full (Table 2): 4,311,504 nodes and about 24 minutes for plain minimax against 8463 nodes for
-alpha-beta.
+measured in full (Table 2): 4,311,504 nodes for plain minimax against 8463 nodes for alpha-beta. The wall time of
+that run belongs to a different machine from the rest of the table, so Table 2 leaves it out.
 One depth-2 tree on the starting position, root included, is 4,309,329 nodes (1 + 2176 root moves + 4,307,152
 replies, calculated from the legal-move counts of every child of the root); alpha-beta visits 8463 nodes for the
 same depth and the same move, so the pruning removes 99.8\% of the tree. The program's counter reports 4,311,504
@@ -162,7 +155,7 @@ across both passes, not one tree.}
 
 \vspace{6pt}
 \noindent\begin{minipage}{\linewidth}
-\amztabcaphere{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited and time in seconds). All seven positions are measured; the depth-2 $H_1$ times were measured later on a second machine, so compare node counts, not seconds, across the two sets.}
+\amztabcaphere{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited and time in seconds). A dash in the time column marks a run made in a separate later session, whose seconds are left out rather than mixed with this table's; the node count is exact either way. A dash in both columns marks a run that was not made.}
 \resizebox{\textwidth}{!}{\input{docs/tables/tab_pruning.tex}}
 \end{minipage}
 
@@ -183,7 +176,7 @@ $H_2$ \code{g1-g7/b7}, and alpha-beta at depth 2 (Table 3) reaches the same pair
 \code{g1-g7/d7}, so the disagreement is in the evaluation function, not in the pruning.}
 
 \vspace{8pt}
-\amzfig{0.85\textwidth}{fig_nodes_start.png}{Nodes visited by each configuration on the starting position (log scale).}
+\amzfig{0.85\textwidth}{fig_nodes_start.png}{Nodes visited by each configuration on the starting position (log scale). The plain-minimax depth-2 runs are in Tables 2 and 2b.}
 
 \amzsub{The two heuristic functions, applied separately}
 {\footnotesize\color{ink}Table 3 lists, for every test position, the node count, time, score and chosen move of the

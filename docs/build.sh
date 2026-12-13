@@ -8,11 +8,11 @@ export TEXINPUTS="/home/sandbox/texmf:"
 # the report is one file assembled from four parts
 cat docs/src/part0.tex docs/src/part1.tex docs/src/part2.tex docs/src/part3.tex > report.tex
 
-# the three LaTeX documents (the build guide needs two passes for its contents page)
+# the LaTeX documents (the report and the build guide need two passes: the first
+# writes the contents file, the second reads it and fills in the page numbers)
 for job in "report.tex" "docs/src/documentation.tex" "docs/src/study_guide.tex" "docs/src/team_guide.tex"; do
   name=$(basename "$job" .tex)
-  passes=1
-  [ "$name" = "team_guide" ] && passes=2
+  passes=2
   i=0
   while [ $i -lt $passes ]; do
     pdflatex -interaction=nonstopmode -output-directory=docs "$job" > "/tmp/$name.log" 2>&1 || true

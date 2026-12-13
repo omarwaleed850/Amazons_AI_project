@@ -68,13 +68,24 @@ t += (INK + r" & {\color{white}\sffamily\bfseries minimax, depth 1} & & "
       r"{\color{white}\sffamily\bfseries $\alpha\beta$, depth 2} \\" + "\n")
 t += head(["Position", "nodes", "s", "nodes", "s", "nodes", "s", "nodes"])
 t += "\\hline\n"
+# The five depth-2 plain-minimax runs the original session did not attempt were
+# measured later, in their own session; they live in their own CSV and are shown
+# without a time, so the seconds in this table stay one machine's.
+later_h1 = {}
+if os.path.exists(os.path.join(RES, "bench_h1_d2_later.csv")):
+    for r in rows("bench_h1_d2_later.csv"):
+        later_h1[r["position"]] = r
+
 for i, p in enumerate(POS):
     mm1, ab1 = get("minimax-H1-d1", p), get("ab-H1-d1", p)
     mm2, ab2 = get("minimax-H1-d2", p), get("ab-H1-d2", p)
+    timed = mm2 is not None
+    if mm2 is None:
+        mm2 = later_h1.get(p)
     cells = [p, mm1["nodes"], "%.2f" % float(mm1["time_s"]), ab1["nodes"],
              "%.2f" % float(ab1["time_s"]),
              mm2["nodes"] if mm2 else "--",
-             "%.2f" % float(mm2["time_s"]) if mm2 else "--", ab2["nodes"]]
+             ("%.2f" % float(mm2["time_s"])) if (mm2 and timed) else "--", ab2["nodes"]]
     t += body(cells, i % 2 == 1)
 t += "\\hline\n\\end{tabular}\n"
 write("tab_pruning.tex", t)
