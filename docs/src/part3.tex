@@ -101,7 +101,7 @@ Monte-Carlo tree search as a comparison, following Browne et al.\ \cite{browne} 
 \arrayrulecolor{rulegrey}\hline
 \rowcolor{ink}{\color{white}\sffamily\bfseries Marking item} & {\color{white}\sffamily\bfseries Where it is covered} \\
 \hline
-\rowcolor{sand}Report (problem, literature, references, diagrams) & Sections 1--3, Figures 1--3, references \\
+\rowcolor{sand}Report (problem, literature, references, diagrams) & Sections 1--3, diagrams and figures throughout, references \\
 Representation of states, actions, state space & Section 2, Table 1 \\
 \rowcolor{sand}Design of heuristic 1 & Section 4, $H_1$ \\
 Design of heuristic 2 & Section 4, $H_2$ \\
@@ -110,6 +110,8 @@ Minimax with heuristic 2 & Section 6, Table 2b \\
 \rowcolor{sand}Alpha-beta once for each heuristic & Section 6, Tables 2 and 3 \\
 Discussion and analysis & Section 7 \\
 \rowcolor{sand}Implementation and GUI & Section 3, Section 6, Appendix B \\
+\rowcolor{sand}Validation and test cases & Section 6, validation subsection \\
+Team contribution & Appendix C \\
 \hline
 \end{tabular}
 
@@ -131,6 +133,28 @@ python3 experiments/make_figures.py
 standard library. \code{matplotlib} is needed only for the plots. The source files are listed in \code{README.md}.
 The runner records the jobs it has finished in \code{experiments/results/state.json}, so a stopped run continues
 where it left off; the copy shipped here starts empty, and deleting the file resets the bookkeeping.}
+
+\vspace{14pt}
+% ================================================================ C
+\amzbandapp{C}{Team contribution}{Six roles; names are matched to roles on the official cover sheet.}
+
+\noindent
+\begin{tabular}{p{4.6cm}p{9.0cm}}
+\arrayrulecolor{rulegrey}\hline
+\rowcolor{ink}{\color{white}\sffamily\bfseries Role} & {\color{white}\sffamily\bfseries Responsibility} \\
+\hline
+\rowcolor{sand}Board and rules & Board representation, legal-move generation, make/unmake, end-of-game detection. \\
+Search & Minimax, alpha-beta pruning, move ordering, iterative deepening with a time limit. \\
+\rowcolor{sand}Heuristics & $H_1$ territory, $H_2$ mobility and the $H_3$ combined extension. \\
+GUI and interface & Browser GUI, terminal play, settings, statistics and move log. \\
+\rowcolor{sand}Experiments and testing & Benchmarks, tables, plots, head-to-head games and unit tests. \\
+Report and packaging & Literature review, report writing, diagrams, cover sheet and submission. \\
+\hline
+\end{tabular}
+
+\vspace{6pt}
+{\footnotesize\color{ink}Each member is responsible for explaining their own part in the discussion, and for the
+report text and results that come from it.}
 
 \clearpage
 

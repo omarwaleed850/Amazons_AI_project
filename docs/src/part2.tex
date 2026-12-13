@@ -71,6 +71,13 @@ search(board, depth, alpha, beta, ply):
 \end{amzcode}
 
 \vspace{9pt}
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.92\textwidth]{flow_search.png}
+\par\vspace{2pt}
+\amzfigcaphere{Flowchart of one search: generate, order, recurse with the alpha-beta window, and score the leaves.}
+\end{minipage}
+
+\vspace{9pt}
 {\sffamily\footnotesize\bfseries\color{accent}MOVE ORDERING \;\textbar\; FOUR MODES, COMPARED IN SECTION 6}
 
 \vspace{5pt}
@@ -222,9 +229,9 @@ measured cost of the restrict ordering, a few percent of the total time, is smal
 
 \amzsub{Searching under a time limit}
 {\footnotesize\color{ink}The GUI can run the search with a time limit and iterative deepening: it searches to depth
-1, then 2, then 3, and stops when the budget is exhausted, keeping the last completed depth. With half a second the
-program completes depth 1, with one to two seconds depth 2, and on the middle-game position even five seconds are
-not enough to finish depth 3. This is the practical face of the branching factor: a Python implementation can
+1, then 2, then 3, and stops when the budget is exhausted, keeping the last completed depth. On the starting position half a second and one second both complete only
+depth 1, while two seconds complete depth 2; on the p20 middle-game position even five seconds complete only
+depth 2, not depth 3. This is the practical face of the branching factor: a Python implementation can
 afford two plies in the opening, not three.}
 
 \vspace{6pt}
@@ -246,5 +253,15 @@ starting positions and test each pairing from both colours.}
 
 \vspace{6pt}
 \amzfig{0.36\textwidth}{fig_games.png}{Legal moves per ply in the three heuristic matches.}
+
+\amzsub{Validation and test cases}
+{\footnotesize\color{ink}Correctness is checked separately from speed by ten unit tests
+(\code{tests/test\_rules.py}, run with \code{python3 -m unittest discover -s tests}). They cover the starting
+branching factor (2176), make/unmake restoring the board exactly, arrows blocking squares and landing on the
+vacated origin square, having no move being a loss, $H_1$ scoring zero at the symmetric start and dropping when
+a side is blocked, alpha-beta returning the same score as plain minimax with fewer nodes, the search always
+returning a legal move, and a tiny time limit still returning a legal move instead of none. All ten tests pass.
+The GUI was also exercised end to end: the page serves, a new game starts, and an AI move returns with its
+statistics.}
 
 \clearpage
