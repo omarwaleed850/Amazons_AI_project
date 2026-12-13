@@ -150,7 +150,9 @@ observation about the heuristic.}
 \amzsub{Minimax versus alpha-beta}
 {\footnotesize\color{ink}At depth 1 the two are identical by definition (2176 nodes at the start, 0.39\,s), because
 pruning only starts to matter when there is something below the root. At depth 2 the difference is large: on the
-late positions, where plain minimax is still affordable with $H_1$, it visits 796 nodes against 270 for alpha-beta.
+late positions plain minimax visits 796 nodes against 270 for alpha-beta, and even the starting position is now
+measured in full (Table 2): 4,311,504 nodes and about 24 minutes for plain minimax against 8463 nodes for
+alpha-beta.
 One depth-2 tree on the starting position, root included, is 4,309,329 nodes (1 + 2176 root moves + 4,307,152
 replies, calculated from the legal-move counts of every child of the root); alpha-beta visits 8463 nodes for the
 same depth and the same move, so the pruning removes 99.8\% of the tree. The program's counter reports 4,311,504
@@ -160,7 +162,7 @@ across both passes, not one tree.}
 
 \vspace{6pt}
 \noindent\begin{minipage}{\linewidth}
-\amztabcaphere{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited and time in seconds). ``--'' means the plain-minimax run is still being measured; the depth-2 $H_1$ times for p10--p40 were measured later on a second machine, so compare node counts, not seconds, across the two sets.}
+\amztabcaphere{Plain minimax and alpha-beta at equal depth with $H_1$ (nodes visited and time in seconds). All seven positions are measured; the depth-2 $H_1$ times were measured later on a second machine, so compare node counts, not seconds, across the two sets.}
 \resizebox{\textwidth}{!}{\input{docs/tables/tab_pruning.tex}}
 \end{minipage}
 
