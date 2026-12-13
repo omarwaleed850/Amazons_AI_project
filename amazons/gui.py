@@ -26,52 +26,56 @@ PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game of the Amazons - AI player</title>
 <style>
 /* SECTION: PAGE - CSS */
-  :root { --light:#e8d3a9; --dark:#8a5a2b; --bg:#1d1f24; --panel:#262a31; --text:#e9e6e0; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         background:var(--bg); color:var(--text); }
-  header { padding:14px 20px; border-bottom:1px solid #333; display:flex; gap:16px; align-items:baseline; }
-  header h1 { font-size:18px; margin:0; font-weight:600; letter-spacing:.2px; }
-  header span { color:#9aa0aa; font-size:13px; }
-  main { display:flex; gap:22px; padding:20px; align-items:flex-start; flex-wrap:wrap; }
-  #boardWrap { position:relative; }
-  #board { display:grid; grid-template-columns:repeat(10, 58px); grid-template-rows:repeat(10, 58px);
-           border:2px solid #111; box-shadow:0 8px 24px rgba(0,0,0,.45); }
-  .sq { position:relative; display:flex; align-items:center; justify-content:center; cursor:default;
-        user-select:none; font-size:13px; }
-  .sq.light { background:var(--light); }
-  .sq.dark { background:var(--dark); }
-  .sq .coord { position:absolute; left:3px; top:1px; font-size:10px; color:rgba(0,0,0,.45); }
-  .piece { width:76%; height:76%; border-radius:50%; }
-  .white { background:radial-gradient(circle at 35% 30%, #ffffff, #cfc9bd 70%); border:2px solid #8d8778; }
-  .black { background:radial-gradient(circle at 35% 30%, #4a4a4a, #111 70%); border:2px solid #000; }
-  .arrow { width:44%; height:44%; border-radius:3px; background:#2b2b2b; transform:rotate(45deg);
-           box-shadow:inset 0 0 0 2px #d9b64a; }
-  .hint::after { content:""; position:absolute; width:16px; height:16px; border-radius:50%;
-                 background:rgba(20,120,220,.55); }
-  .sel { outline:3px solid #2f8fef; outline-offset:-3px; }
-  .last { box-shadow: inset 0 0 0 3px #d9b64a; }
-  aside { width:340px; display:flex; flex-direction:column; gap:14px; }
-  .card { background:var(--panel); border:1px solid #333; border-radius:10px; padding:14px; }
-  .card h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:#9aa0aa; font-weight:600; }
-  label { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; margin:8px 0; }
-  select, input[type=number] { background:#1b1e23; color:var(--text); border:1px solid #3a3f47;
-        border-radius:6px; padding:6px 8px; font-size:14px; min-width:140px; }
-  button { background:#2f8fef; color:#fff; border:0; border-radius:6px; padding:9px 14px;
-           font-size:14px; cursor:pointer; }
-  button.secondary { background:#3a3f47; }
-  button:disabled { opacity:.5; cursor:default; }
-  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
-  #status { font-size:15px; min-height:22px; }
-  #stats { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:12.5px; line-height:1.6;
-           color:#c8cdd6; white-space:pre-wrap; }
-  #log { max-height:210px; overflow:auto; font-family: ui-monospace, Menlo, monospace; font-size:12.5px; }
-  #log div { padding:2px 0; border-bottom:1px solid #2f333a; }
-  .muted { color:#8b919b; font-size:12px; }
-  .thinking { color:#d9b64a; }
+:root{--light:#efdbb0;--dark:#a36a35;--bg:#14171d;--panel:#1e232c;--line:#2d3440;--text:#ebe8e1;--mut:#8f97a6;--blue:#3b9cff;--s:min(62px,calc((100vw - 36px)/10))}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0,#1f2633,var(--bg) 60%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}header span{color:var(--mut);font-size:13px}
+main{display:flex;gap:26px;padding:20px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+#boardWrap{position:relative}
+#turn{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;margin-bottom:12px;font-size:15px}
+#dot{width:16px;height:16px;border-radius:50%;border:2px solid #777}#dot.w{background:#fff}#dot.b{background:#111}
+#board{display:grid;grid-template-columns:repeat(10,var(--s));grid-template-rows:repeat(10,var(--s));border:6px solid #3a2a18;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;user-select:none}
+.sq.light{background:var(--light)}.sq.dark{background:var(--dark)}
+.coord{position:absolute;font-size:10px;font-weight:600;color:rgba(0,0,0,.5);pointer-events:none}.rk{left:3px;top:2px}.fl{right:3px;bottom:1px}
+.piece{width:78%;height:78%;border-radius:50%;box-shadow:0 3px 7px rgba(0,0,0,.5)}
+.white{background:radial-gradient(circle at 35% 30%,#fff,#cfc8b8 72%);border:2px solid #857e6e}
+.black{background:radial-gradient(circle at 35% 30%,#555,#0e0e0e 72%);border:2px solid #000}
+.arrow{width:44%;height:44%;border-radius:4px;transform:rotate(45deg);box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.arrow.w{background:linear-gradient(135deg,#fff,#dcd5c5);border:2px solid #7d776a}
+.arrow.b{background:linear-gradient(135deg,#3b3b3b,#0c0c0c);border:2px solid #000}
+.hint::after,.hintA::after{content:"";position:absolute;border-radius:50%}
+.hint::after{width:30%;height:30%;background:rgba(40,120,230,.6)}
+.hintA::after{width:56%;height:56%;border:3px solid #f08a24;background:rgba(240,138,36,.22)}
+.hint,.hintA,.mine{cursor:pointer}.hint:hover,.hintA:hover,.mine:hover{filter:brightness(1.13)}
+.sel{box-shadow:inset 0 0 0 3px var(--blue),0 0 16px rgba(59,156,255,.8);z-index:1}
+.last{background-image:linear-gradient(rgba(255,210,70,.38),rgba(255,210,70,.38))}
+.lastA{box-shadow:inset 0 0 0 3px rgba(255,190,40,.95)}
+#steps{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+#steps span{flex:1;min-width:110px;text-align:center;font-size:12px;padding:6px;border-radius:8px;background:var(--panel);color:var(--mut);border:1px solid var(--line)}
+#steps span.on{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+#over{position:absolute;inset:0;background:rgba(10,12,16,.78);display:flex;align-items:center;justify-content:center;text-align:center;border-radius:8px;z-index:5}
+#over[hidden]{display:none}#over h3{font-size:24px;margin:0 0 14px}
+.hintline{color:var(--mut);font-size:12px;margin:8px 2px 0}
+aside{width:min(360px,100%);display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut)}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin:8px 0}
+select,input[type=number]{background:#151a21;color:var(--text);border:1px solid #3a4250;border-radius:8px;padding:7px 9px;font-size:14px;min-width:150px}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.1)}button.secondary{background:#3a4250}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#status{font-size:14px;min-height:20px;margin-bottom:8px}.thinking{color:#e2bd4f}
+#stats{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}#stats span{color:var(--mut)}#stats b{font-weight:600;font-family:ui-monospace,Menlo,monospace}
+#log{max-height:220px;overflow:auto;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+#log div{padding:3px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+#log i{width:10px;height:10px;border-radius:50%;border:1px solid #777;flex:none}#log i.w{background:#fff}#log i.b{background:#111}
+@media (max-width: 540px) { main {padding:12px} }
 </style>
 </head>
 <!-- SECTION: PAGE - HTML -->
@@ -81,7 +85,13 @@ PAGE = r"""<!DOCTYPE html>
   <span>minimax / alpha-beta player &middot; AI310 &amp; CS361 project</span>
 </header>
 <main>
-  <div id="boardWrap"><div id="board"></div></div>
+  <div id="boardWrap">
+    <div id="turn"><i id="dot" class="w"></i><b id="who">White to move</b></div>
+    <div id="board"></div>
+    <div id="steps"><span>1 &middot; Pick an amazon</span><span>2 &middot; Pick where it goes</span><span>3 &middot; Pick the arrow square</span></div>
+    <p class="hintline">Click empty space, right-click or press Esc to cancel a selection.</p>
+    <div id="over" hidden><div><h3 id="overT"></h3><button id="again">Play again</button></div></div>
+  </div>
   <aside>
     <div class="card">
       <h2>Game settings</h2>
@@ -151,43 +161,47 @@ function buildBoard() {
 }
 
 // Draw the board, the status line, the statistics and the log from `state`.
+function calc() {
+  const L = (state && state.legal) || [];
+  const dests = selected === null ? [] : L.filter(m => Math.floor(m / 10000) === selected).map(m => Math.floor(m / 100) % 100);
+  const arrows = (selected === null || dest === null) ? [] :
+      L.filter(m => Math.floor(m / 10000) === selected && Math.floor(m / 100) % 100 === dest).map(m => m % 100);
+  return {dests, arrows};
+}
+function el(tag, cls) { const e = document.createElement(tag); e.className = cls; return e; }
 function render() {
   if (!state) return;
-  const cells = state.board;
-  const legal = state.legal || [];
-  const dests = selected === null ? [] : legal.filter(m => Math.floor(m / 10000) === selected).map(m => Math.floor(m / 100) % 100);
-  const arrows = (selected === null || dest === null) ? [] :
-      legal.filter(m => Math.floor(m / 10000) === selected && Math.floor(m / 100) % 100 === dest).map(m => m % 100);
-  const last = state.last_move || [];
+  const {dests, arrows} = calc(), cells = state.board, own = state.arrow_owner || [], last = state.last_move || [];
+  const mineTurn = state.to_move === state.human && !busy && !state.game_over;
   for (let sq = 0; sq < 100; sq++) {
-    const el = boardEl.children[sq];
-    el.className = 'sq ' + ((Math.floor(sq / N) + sq % N) % 2 === 0 ? 'light' : 'dark');
-    el.innerHTML = '';
-    const coord = document.createElement('span');
-    coord.className = 'coord';
-    coord.textContent = (sq >= 90 ? squareName(sq) : (sq % 10 === 0 ? (N - Math.floor(sq / N)) : ''));
-    el.appendChild(coord);
+    const e = boardEl.children[sq], r = Math.floor(sq / N), c = sq % N;
+    e.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+    e.innerHTML = '';
+    if (c === 0) { const k = el('span', 'coord rk'); k.textContent = N - r; e.appendChild(k); }
+    if (r === 9) { const k = el('span', 'coord fl'); k.textContent = 'abcdefghij'[c]; e.appendChild(k); }
     let v = cells[sq];
     if (dest !== null && sq === selected) v = 0;
     else if (dest !== null && sq === dest) v = state.human;
-    if (v === 1 || v === 2) {
-      const p = document.createElement('div');
-      p.className = 'piece ' + (v === 1 ? 'white' : 'black');
-      el.appendChild(p);
-    } else if (v === 3) {
-      const a = document.createElement('div');
-      a.className = 'arrow';
-      el.appendChild(a);
-    }
-    if (last.includes(sq)) el.classList.add('last');
-    if (sq === selected && dest === null) el.classList.add('sel');
-    if (dest !== null && sq === dest) el.classList.add('sel');
-    if (dest === null ? dests.includes(sq) : arrows.includes(sq)) el.classList.add('hint');
+    if (v === 1 || v === 2) e.appendChild(el('div', 'piece ' + (v === 1 ? 'white' : 'black')));
+    else if (v === 3) e.appendChild(el('div', 'arrow ' + (own[sq] === 1 ? 'w' : 'b')));
+    if (last.includes(sq)) e.classList.add(sq === last[2] ? 'lastA' : 'last');
+    if ((sq === selected && dest === null) || (dest !== null && sq === dest)) e.classList.add('sel');
+    if (dest === null ? dests.includes(sq) : arrows.includes(sq)) e.classList.add(dest === null ? 'hint' : 'hintA');
+    if (mineTurn && cells[sq] === state.human && sq !== selected) e.classList.add('mine');
   }
-  statusEl.textContent = lastError || state.message;
+  const step = selected === null ? 0 : (dest === null ? 1 : 2);
+  document.querySelectorAll('#steps span').forEach((s, i) => s.classList.toggle('on', mineTurn && i === step));
+  document.getElementById('dot').className = state.to_move === 1 ? 'w' : 'b';
+  document.getElementById('who').textContent = state.game_over ? 'Game over' :
+      busy ? 'AI is thinking...' : (state.to_move === state.human ? 'Your move' : 'AI move') + ' \u00b7 ' + (state.to_move === 1 ? 'White' : 'Black');
+  document.getElementById('over').hidden = !state.game_over;
+  document.getElementById('overT').textContent = state.message;
+  statusEl.textContent = busy ? 'AI is thinking...' : (lastError || state.message);
   statusEl.className = busy ? 'thinking' : '';
-  statsEl.textContent = state.stats || '';
-  logEl.innerHTML = state.log.map((m, i) => `<div>${i + 1}. ${m}</div>`).join('');
+  statsEl.innerHTML = (state.stats || '').split('\n').map(l => { const i = l.indexOf(':');
+      return i < 0 ? '' : '<span>' + l.slice(0, i).trim() + '</span><b>' + l.slice(i + 1).trim() + '</b>'; }).join('');
+  logEl.innerHTML = state.log.map((m, i) => '<div><i class="' + (i % 2 === 0 ? 'w' : 'b') + '"></i>' + (i + 1) + '. ' + m + '</div>').join('');
+  logEl.scrollTop = logEl.scrollHeight;
   syncForm(state.config);
 }
 
@@ -217,44 +231,32 @@ async function api(path, body) {
   render();
 }
 
-// One click does one of three things: pick an amazon, pick a destination for it,
-// or shoot the arrow from a highlighted square; clicking the chosen destination
-// again clears the selection.  The legal lists come from the server's state.
+// A click picks an amazon, a destination, or an arrow square.  Anything else
+// (empty space, an illegal square, the page background, Esc, right-click) cancels.
+function cancel() { if (selected !== null || dest !== null) { selected = null; dest = null; render(); } }
 function onClick(sq) {
   if (!state || busy || state.game_over || state.to_move !== state.human) return;
-  const cells = state.board;
-  const legal = state.legal || [];
+  const cells = state.board, {dests, arrows} = calc();
   if (dest !== null && sq === dest) { dest = null; render(); return; }
   if (dest !== null && arrows.includes(sq)) {
-    busy = true;
-    statusEl.textContent = 'AI is thinking...';
-    statusEl.className = 'thinking';
+    busy = true; render();
     api('/api/move', {frm: selected, to: dest, arrow: sq});
     return;
   }
-  if (cells[sq] === state.human && (selected === null || dest !== null)) {
+  if (cells[sq] === state.human) {
+    if (sq === selected && dest === null) { cancel(); return; }
     selected = sq; dest = null; render(); return;
   }
-  if (selected === null) return;
-  if (dest === null && cells[sq] === 0 &&
-      legal.some(m => Math.floor(m / 10000) === selected && Math.floor(m / 100) % 100 === sq)) {
-    dest = sq; render(); return;
-  }
+  if (selected !== null && dest === null && cells[sq] === 0 && dests.includes(sq)) { dest = sq; render(); return; }
+  cancel();
 }
-
-let arrows = [];
-const _render = render;
-// Keep the arrow hints in step with the current selection before drawing.
-render = function() {
-  if (state && selected !== null && dest !== null) {
-    arrows = (state.legal || []).filter(m => Math.floor(m / 10000) === selected &&
-        Math.floor(m / 100) % 100 === dest).map(m => m % 100);
-  } else { arrows = []; }
-  _render();
-};
+document.addEventListener('click', e => { if (!e.composedPath().includes(boardEl) && !e.target.closest('button, select, input, label')) cancel(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
+boardEl.addEventListener('contextmenu', e => { e.preventDefault(); if (dest !== null) { dest = null; render(); } else cancel(); });
+document.getElementById('again').onclick = () => document.getElementById('newGame').click();
 
 document.getElementById('newGame').onclick = () => {
-  busy = true; statusEl.textContent = 'Starting...'; statusEl.className = 'thinking';
+  busy = true; statusEl.textContent = 'Starting...'; statusEl.className = 'thinking'; document.getElementById('who').textContent = 'AI is thinking...';
   api('/api/new', {
     human: document.getElementById('human').value,
     algorithm: document.getElementById('algorithm').value,
@@ -265,7 +267,7 @@ document.getElementById('newGame').onclick = () => {
 };
 document.getElementById('aiMove').onclick = () => {
   if (busy) return;
-  busy = true; statusEl.textContent = 'AI is thinking...'; statusEl.className = 'thinking';
+  busy = true; statusEl.textContent = 'AI is thinking...'; statusEl.className = 'thinking'; document.getElementById('who').textContent = 'AI is thinking...';
   api('/api/ai', {});
 };
 document.getElementById('undo').onclick = () => { if (!busy) api('/api/undo', {}); };
@@ -332,8 +334,13 @@ class Game(object):
         # Hints are offered only on the human's turn; the page draws them.
         if self.board.to_move == self.human:
             legal = self.board.legal_moves()
+        # Who shot each arrow, so the page can draw white arrows white.
+        owners = [0] * 100
+        for i, m in enumerate(self.history):
+            owners[m % 100] = WHITE if i % 2 == 0 else BLACK
         return {
             "board": list(self.board.cells),
+            "arrow_owner": owners,
             "to_move": self.board.to_move,
             "human": self.human,
             "legal": legal,
