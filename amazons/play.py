@@ -7,8 +7,8 @@ Examples
     python -m amazons.play --human white --heuristic mobility --depth 2
     python -m amazons.play --selfplay --plies 30  # AI against AI, no input
 
-Moves are typed either as one token (d1-d4/f5) or as three tokens
-(d1 d4 f5).  'board' prints the position, 'quit' leaves, and 'undo' says it is
+Moves are typed either as one token (d1-d4/f6) or as three tokens
+(d1 d4 f6).  'board' prints the position, 'quit' leaves, and 'undo' says it is
 not supported here: the browser GUI has the undo button.
 """
 
@@ -21,14 +21,14 @@ from .board import Board, decode_move, encode_move, move_name, parse_square, squ
 
 # SECTION: MOVE PARSING
 def parse_move(text, board):
-    """Accept 'd1-d4/f5' or 'd1 d4 f5' and return one encoded move.
+    """Accept 'd1-d4/f6' or 'd1 d4 f6' and return one encoded move.
 
     The board argument is unused; main() checks legality.
     """
     text = text.strip().lower().replace(" ", "-")
     parts = [p for p in text.replace("-", " ").replace("/", " ").split() if p]
     if len(parts) != 3:
-        raise ValueError("expected three squares: from to arrow, e.g. d1-d4/f5")
+        raise ValueError("expected three squares: from to arrow, e.g. d1-d4/f6")
     frm, to, arrow = (parse_square(p) for p in parts)
     return encode_move(frm, to, arrow)
 

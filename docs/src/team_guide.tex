@@ -167,7 +167,7 @@ BETWEEN[a][b]         # squares strictly between a and b on a queen line
 square_name(sq) -> 'd4'          parse_square('d4') -> 63
 encode_move(frm, to, arrow) -> int
 decode_move(move) -> (frm, to, arrow)
-move_name(move) -> 'd1-d4/f5'
+move_name(move) -> 'd1-d4/f6'
 
 Board.initial()   Board.from_text(text)   board.to_text()   board.copy()
 board.cells           # bytearray(100): 0 empty, 1 white, 2 black, 3 arrow
@@ -334,7 +334,7 @@ amazon is a loss.}{0pt} \\
 \begin{amzlist}
 \item The constants: \cn{EMPTY}, \cn{WHITE}, \cn{BLACK}, \cn{ARROW}, \cn{N}, \cn{SIZE}, \cn{DIRECTIONS}, and the two start tuples.
 \item \cn{_build_rays()} and \cn{_build_between()}. Check that \cn{RAYS[63]} has eight rays and that a corner square has three.
-\item The encoding helpers, so you can read any move: \cn{move_name(encode_move(d1, d4, f5))} must print \cn{d1-d4/f5}.
+\item The encoding helpers, so you can read any move: \cn{move_name(encode_move(d1, d4, f5))} must print \cn{d1-d4/f6}.
 \item \cn{Board.__init__}, \cn{initial()}, \cn{copy()}. Print \cn{Board.initial().ascii()} and compare it with the printed board in the report.
 \item \cn{legal_moves()}: for each amazon, walk each ray; for each empty destination, move the piece on the board and walk the rays again from there. Moving the piece instead of copying the board is what makes it fast enough.
 \item \cn{make()} and \cn{unmake()} as exact inverses, then the round-trip test.
@@ -842,7 +842,7 @@ message) and the click handling for from, then to, then arrow.}{0pt} \\
 \vspace{3pt}
 \amzrow{%
 \amzcard{PLAY.PY}{The terminal twin}{%
-\cn{parse_move} accepts \cn{d1-d4/f5} and \cn{d1 d4 f5}, \cn{print_state} draws the board, \cn{main()} takes
+\cn{parse_move} accepts \cn{d1-d4/f6} and \cn{d1 d4 f6}, \cn{print_state} draws the board, \cn{main()} takes
 \cn{--human}, \cn{--heuristic}, \cn{--algorithm}, \cn{--depth}, \cn{--time}, \cn{--ordering}, \cn{--selfplay}, \cn{--plies},
 \cn{--quiet}.}{0pt} &
 \amzcard{THE PANEL}{Nine lines, all measured}{%
@@ -877,7 +877,7 @@ curl -s localhost:8000/api/state | head -c 200
 \amzcheck{The AI answers, and the panel shows nodes, cutoffs, leaf evaluations, time, score and the move.}
 \amzcheck{Undo takes back your move and the reply, so it is your turn again.}
 \amzcheck{A side with no legal move produces the winning message, not an error.}
-\amzcheck{The terminal accepts \cn{d1-d4/f5} and \cn{d1 d4 f5} and rejects an illegal move without crashing.}
+\amzcheck{The terminal accepts \cn{d1-d4/f6} and \cn{d1 d4 f6} and rejects an illegal move without crashing.}
 \amzcheck{Every number on the screen comes from a \cn{SearchResult} field.}
 
 \amzsub{6 \;\textperiodcentered\; What you hand on}

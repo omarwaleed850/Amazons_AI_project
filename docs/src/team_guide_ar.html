@@ -235,7 +235,7 @@ BETWEEN[a][b]         # squares strictly between a and b on a queen line
 square_name(sq) -&gt; 'd4'          parse_square('d4') -&gt; 63
 encode_move(frm, to, arrow) -&gt; int
 decode_move(move) -&gt; (frm, to, arrow)
-move_name(move) -&gt; 'd1-d4/f5'
+move_name(move) -&gt; 'd1-d4/f6'
 
 Board.initial()   Board.from_text(text)   board.to_text()   board.copy()
 board.cells           # bytearray(100): 0 empty, 1 white, 2 black, 3 arrow
@@ -413,7 +413,7 @@ the board is cells[sq] with sq = row*10 + col, row 0 at the top (rank 10)</pre>
   <li><code>_build_rays()</code> و<code>_build_between()</code>. اتأكد إن <code>RAYS[63]</code> فيه تمانية
   خطوط، وإن مربع في الركن عنده تلاتة.</li>
   <li>الـ encoding helpers عشان تقدر تقرا أي حركة: <code>move_name(encode_move(d1, d4, f5))</code> لازم
-  يطبع <code>d1-d4/f5</code>.</li>
+  يطبع <code>d1-d4/f6</code>.</li>
   <li><code>Board.__init__</code> و<code>initial()</code> و<code>copy()</code>. اطبع
   <code>Board.initial().ascii()</code> وقارنه بالـ board المطبوع في التقرير.</li>
   <li><code>legal_moves()</code>: لكل amazon، امشي على كل خط؛ ولكل مربع فاضي، حرّك القطعة على الـ board وامشي
@@ -985,7 +985,7 @@ Agent(heuristic=..., depth=..., time_limit=..., ordering='restrict',
   <div class="card">
     <span class="label">PLAY.PY</span>
     <span class="lead">التوأم في التيرمنال</span>
-    <p><code>parse_move</code> بياخد <code>d1-d4/f5</code> و<code>d1 d4 f5</code>، و<code>print_state</code>
+    <p><code>parse_move</code> بياخد <code>d1-d4/f6</code> و<code>d1 d4 f6</code>، و<code>print_state</code>
     بيرسم الـ board، و<code>main()</code> بياخد <code>--human</code> و<code>--heuristic</code>
     و<code>--algorithm</code> و<code>--depth</code> و<code>--time</code> و<code>--ordering</code>
     و<code>--selfplay</code> و<code>--plies</code> و<code>--quiet</code>.</p>
@@ -1022,7 +1022,7 @@ array اسمه <code>board</code> فيه 100 رقم؛ لو الصفحة فاضي
 <div class="check"><span class="box"></span><p>الـ AI بيرد، واللوحة بتعرض الـ nodes والـ cutoffs وتقييمات الـ leaves والوقت والـ score والحركة.</p></div>
 <div class="check"><span class="box"></span><p>الـ undo بيرجّع حركتك والرد، فالدور يرجعلك تاني.</p></div>
 <div class="check"><span class="box"></span><p>اللاعب اللي مبقاش عنده حركة بيطلّع رسالة الفوز، مش error.</p></div>
-<div class="check"><span class="box"></span><p>التيرمنال بياخد <code>d1-d4/f5</code> و<code>d1 d4 f5</code> وبيرفض الحركة الغلط من غير ما يقع.</p></div>
+<div class="check"><span class="box"></span><p>التيرمنال بياخد <code>d1-d4/f6</code> و<code>d1 d4 f6</code> وبيرفض الحركة الغلط من غير ما يقع.</p></div>
 <div class="check"><span class="box"></span><p>كل رقم على الشاشة جاي من حقل في <code>SearchResult</code>.</p></div>
 
 <div class="sub"><span class="num">6</span> بتسلّم إيه</div>
